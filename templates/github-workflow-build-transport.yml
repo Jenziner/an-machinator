@@ -1,0 +1,20 @@
+# Ins Projekt-Repo kopieren nach .github/workflows/build-transport.yml
+name: build-transport
+on:
+  pull_request:
+    paths: ["docs/actanova/**", "tools/**"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: pip install pyyaml openpyxl
+      - run: mkdir -p build && python3 tools/build_transport.py docs/actanova build/transport.xlsx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transport-xlsx
+          path: build/transport.xlsx

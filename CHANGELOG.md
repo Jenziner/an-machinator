@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.2.0
+
+Gruppen und Prozesse (Durchstich 3).
+
+- Neuer Typ Gruppe (`gruppen`, `GR-`): Kanal `GroupTransportChannel`, Datei `NN_Gruppe`, immer die erste Datei. Variabel sind TransportID, Name und Kurzbezeichnung; die übrigen Felder stehen wie im Beispielexport (Adressfelder `*`).
+- Neuer Typ Prozess (`prozesse`, `PR-`): Kanal `WorkflowTemplateTransportChannel`, Datei `NN_Prozess`. Vorlage und ProcessActivity haben sprechende IDs (`..._PV-<Typ>`, `..._PR-<Typ>`), alle anderen Objekte eine GUID, die aus dem Pfad im Prozess abgeleitet wird.
+- Prozessaufbau: immer Eingang, Verarbeitung, Ausgang. Knoten: Standardaktivität, freie Aktivität, Benachrichtigung, Befehl `SetRecipient`, Parallelität mit Zweigen, Auswahl mit Optionen. Die Sequenz je Parent beginnt bei 0 und folgt der Reihenfolge in der Spezifikation. Zweige und Optionen sind sequentielle Platzhalter mit gleicher Sequenznummer wie ihre Zweig- oder Optionsinformation.
+- Alle Aktivitäten: schreibgeschützt in der Instanz (`InstanceReadOnly` wahr, `ReadOnly`), E-Mail-Benachrichtigung `Standard`. Auf eine Befehlsaktivität folgt immer der Prozesseigentümer ohne Gruppe als Empfänger.
+- Standardaktivitäten (13) sind im Schema als Katalog hinterlegt und werden als Kopie in den Prozess übernommen, samt manuellen Arbeitsschritten und Menüaktionen. Stellen (23), Arbeitsschrittlisten, dynamische Empfänger (9) und Aktivitätsobjekttypen (Dossier, Geschäftsvorfall, Eingang) liegen ebenfalls im Schema.
+- Prozessvorlagenzuordnung kann auf eigene Prozesse (`PR-`) oder weiterhin auf bestehende Vorlagen (`PV-`) verweisen. Die Vorlage trägt den Namenspräfix `PV ` (Einstellung `vorlage_praefix`).
+- Reihenfolge der Dateien: Gruppe, Kataloge, (später Fachdaten), Prozess, Zuordnungen, Aktivierung.
+- Schema v4: Spaltengruppen und Pfadpräfixe, damit die Datei lesbar bleibt.
+- Nicht enthalten: weitere Befehle als `SetRecipient`, Zweigende und Erledigungsmodus ausser den Startwerten, Benutzer und Verteiler als Empfänger, Eskalationen.
+
 ## v2.1.0
 
 Ordnungsposition als Aktivierung der GeKonf (Durchstich 2).

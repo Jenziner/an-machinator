@@ -29,8 +29,11 @@ Sonst zurück an ans. Transportkanal, App-Version, Export-Benutzer und Kultur we
 Fixwerte (im Schema, für alle Projekte gleich):
 - App-Version und App-Titel: `BS4.2`. Export-Benutzer: `BRASSON`. Kultur: `de-CH`. Das Exportdatum setzt der Generator zum Zeitpunkt der Erzeugung. Diese Werte gelten für alle Transportkanäle.
 - Kanal Kataloge (Dossiertyp, Geschäftsart, Zuordnungen): ID `ae202203-3907-4f16-9a7e-d71da5ad8e91`, Bezeichner `BaseClassificationTypeTransportChannel`. Alles, was diesem Kanaltyp entspricht, kann technisch in derselben Excel stehen.
-- Kanal Ordnungsposition (Aktivierung): ID `a4181fde-d3a1-4ce0-b879-f169f87cf6aa`, Bezeichner `SubjectAreaTransportChannel`. Seine Kanal-Eigenschaften stehen im Schema (aus dem Beispielexport).
-- Kanalname und Dateiname: `NN_Name`, NN fortlaufend pro Lauf (z. B. `01_BaseClassificationType`).
+- Kanal Ordnungsposition (Aktivierung): ID `a4181fde-d3a1-4ce0-b879-f169f87cf6aa`, Bezeichner `SubjectAreaTransportChannel`.
+- Kanal Gruppen: ID `3ba4301b-8084-48c6-9f4a-3f8d1c4ea8b5`, Bezeichner `GroupTransportChannel`.
+- Kanal Prozesse: ID `f440f947-b372-4abb-941d-b28fee38d71d`, Bezeichner `WorkflowTemplateTransportChannel`.
+- Die Kanal-Eigenschaften jedes Kanals stehen im Schema (aus den Beispielexporten).
+- Kanalname und Dateiname: `NN_Name`, NN fortlaufend pro Lauf (z. B. `01_Gruppe`).
 Standardwerte für Dossiertyp und Geschäftsart:
 - Zuordnungen der Ordnungsposition inkludieren (alle drei Flags): falsch.
 - Priorisierungsstufe: Standard. Initialwert des Typs: falsch. Aktiv: wahr. Gültig von/bis: leer.
@@ -38,20 +41,26 @@ Standardwerte für Dossiertyp und Geschäftsart:
 - Prozessstart erforderlich: wahr, wenn ein Prozess referenziert wird, sonst falsch (in der Spezifikation überschreibbar).
 - Initialwert einer Zuordnung: wahr für die erste, sonst falsch (in der Spezifikation überschreibbar). Ein Dossiertyp hat 0 bis n Geschäftsarten.
 Standardwerte der Dossiertypzuordnung zur Ordnungsposition: Verfügbarkeit `File`; übergeordneter Dossiertyp leer; Initialwert wahr, wenn die Position nur einen Dossiertyp hat, sonst gemäss Spezifikation (genau einer).
+Standardwerte der Gruppe: Adressfelder `*`, Aktivitätsbenachrichtigungen Standard, aktiv wahr, verfahrensbereichsübergreifende Suche falsch, übrige Felder leer.
+Standardwerte im Prozess: alle Objekte schreibgeschützt (`InstanceReadOnly` wahr, Bearbeitungsrecht `ReadOnly`); E-Mail-Benachrichtigung Standard; Durchlaufzeit 0; Verteiler auflösen `ParallelAllBranches`; Letzte Aktivität `DenyCompletionOnActiveWorkItem`; Verwendung `MainProcess`; Erledigungsmodus der Parallelität `AllBranches`; Zweigende falsch.
 Abweichungen von diesen Werten sind Änderungen am Schema und laufen per PR in and, nicht im Projekt.
 
 ## 5. Erzeugung
-- Drei Phasen, um Abhängigkeiten zu vermeiden: Phase 1 erzeugt alle Objekte ohne Verweise (z. B. `01_BaseClassificationType` mit Dossiertyp und Geschäftsart), Phase 2 Dateien, die nur noch referenzieren (z. B. `02_Zuordnungen`), Phase 3 die Aktivierung (`NN_Aktivierung`). Importiert wird in der Reihenfolge der Nummern; die Aktivierung hat immer die letzte Nummer. In Phase-2- und Phase-3-Dateien stehen die referenzierten Typen im Inhalt-Blatt ohne Arbeitsblatt.
-- Aktivierung: Ein Blatt `Dossiertypzuordnung` mit einer Zeile je Dossiertyp und Ordnungsposition, Verweis `ziel_id:SubjectArea` auf die bestehende Position. Die Ordnungsposition selbst bekommt kein Blatt, damit sie nicht verändert wird. Der Konfigurator darf diesen Transport nicht importieren; der Administrator importiert die Datei oder stellt die Zuordnung von Hand ein. Ohne Aktivierung ist die GeKonf nicht benutzbar.
-- Namen: TransportID = `Departement_Amt_GeKonf_Typ`. Verknüpfungen: `Typ-Typ` (Dossiertyp-Geschäftsart), `Typ-PV-XXX` (Prozessvorlage) und `Kuerzel-Typ` (Ordnungsposition-Dossiertyp, z. B. `OP9-Zulassung`).
+- Phasen in der Reihenfolge des Imports: Gruppen (`01_Gruppe`, hat keine Abhängigkeit), Kataloge (Dossiertyp, Geschäftsart), später Fachdaten, Prozess (`NN_Prozess`), Zuordnungen (Geschäftsart, Prozessvorlage), Aktivierung (`NN_Aktivierung`, immer zuletzt). Prozesse folgen auf Kataloge und Fachdaten, weil Ausdrücke darauf zugreifen können; die Vorlage muss vor ihrer Zuordnung existieren. Dateien ohne Inhalt entfallen, die Nummern bleiben fortlaufend.
+- Phase-2-, Prozess- und Aktivierungsdateien nennen referenzierte Typen im Inhalt-Blatt ohne Arbeitsblatt.
+- Namen: TransportID = `Departement_Amt_GeKonf_Typ`. Verknüpfungen: `Typ-Typ` (Dossiertyp-Geschäftsart), `Typ-PR-XXX` (Prozessvorlage), `Kuerzel-Typ` (Ordnungsposition-Dossiertyp). Gruppen: `..._GR-<Typ>`. Prozess: Vorlage `..._PV-<Typ>` und ProcessActivity `..._PR-<Typ>` sprechend, alle anderen Prozessobjekte als GUID, die der Generator deterministisch aus dem Pfad im Prozess bildet.
+- Prozess: Aufbau immer Eingang, Verarbeitung, Ausgang (sequentielle Platzhalter). Knoten: Standardaktivität (Katalog im Schema; Kopie mit Namen in vier Sprachen, Arbeitsschrittliste, manuellen Arbeitsschritten und Menüaktionen), freie Aktivität (Name, keine Arbeitsschritte), Benachrichtigung, Befehl `SetRecipient`, Parallelität, Auswahl. Die Sequenz je Parent beginnt bei 0 und folgt der Reihenfolge in der Spezifikation, auch für Zweige und Optionen. Ein Zweig oder eine Option besteht aus Zweig-/Optionsinformation, Bedingung und einem sequentiellen Platzhalter mit gleicher Sequenznummer. Der Ausdruck einer Option wird aus dem Namen der Auswahlvariable (`<Prozesstyp>_<Kuerzel>`) und dem Optionsnamen gebildet, der Ausdruck eines Parallelzweigs ist frei oder leer.
+- Empfänger: Gruppe, Stelle in Gruppe (eine Stelle immer mit Gruppe) oder dynamischer Empfänger aus dem Schema. Auf eine Befehlsaktivität folgt immer der Prozesseigentümer ohne Gruppe als Fallback; eine andere Angabe wird ersetzt und gemeldet. Benutzer und Verteiler werden nicht verwendet.
+- Der Name der Vorlage hat den Präfix `PV ` (`vorlage_praefix`), der Prozessname nicht.
+- Aktivierung: Ein Blatt `Dossiertypzuordnung`, Verweis `ziel_id:SubjectArea` auf die bestehende Position, kein Blatt für die Position. Der Konfigurator darf diesen Transport nicht importieren; der Administrator importiert ihn oder stellt die Zuordnung von Hand ein.
 - Ausführung: `python3 tools/build_transport.py . code` (benötigt pyyaml und openpyxl). Vorhandene `NN_*.xlsx` in `code/` werden ersetzt. Bei leerer `typen.yaml` meldet das Skript, dass nichts zu erzeugen ist (kein Fehler).
-- Referenzierte Prozessvorlagen und Ordnungspositionen werden nicht transportiert und müssen im Zielsystem bereits existieren.
+- Bestehende Prozessvorlagen und Ordnungspositionen werden nicht transportiert und müssen im Zielsystem existieren.
 
 ## 6. Prüfung vor der Übergabe
-- Skript meldet keine Fehler; Warnungen werden dem Benutzer genannt (z. B. Dossiertyp ohne Ordnungsposition, mehrere Dossiertypen ohne Initialwert).
+- Skript meldet keine Fehler; Warnungen werden dem Benutzer genannt (z. B. Dossiertyp ohne Ordnungsposition, mehrere Dossiertypen ohne Initialwert, ersetzter Empfänger nach SetRecipient).
 - Blätter wie im Schema; Kopfzeilen unverändert; keine leeren Pflichtfelder.
 - TransportIDs folgen dem Muster, sind eindeutig, und alle Verweise (`ID:Alias`) lösen innerhalb der Importreihenfolge oder auf bestehende Objekte auf.
-- Die Zeilen entsprechen der Spezifikation: jede ID aus `typen.yaml` erscheint genau einmal.
+- Die Zeilen entsprechen der Spezifikation: jede ID aus `typen.yaml` erscheint genau einmal; jeder Prozessknoten hat seinen Platz in der Hierarchie.
 - Eine Tabelle mit den erzeugten Zeilen und der Dateireihenfolge wird dem Benutzer gezeigt.
 
 ## 7. Import-Test und Log
@@ -60,9 +69,10 @@ Der Benutzer importiert in einer Testumgebung in der Reihenfolge der Nummern und
 - B Spezifikation: Rückmeldung an ans (Rückfrage), danach neue Erzeugung.
 - C Umgebung oder Daten (z. B. Prozessvorlage fehlt, Ordnungsposition nicht gefunden, Rechte): Benutzer klärt, Log halten.
 Nie die xlsx von Hand ändern.
+Hinweis zu Prozessen: Ein erneuter Import ersetzt keine Objekte, die im Prozess nicht mehr vorkommen, und Objekte mit geändertem Pfad erhalten eine neue GUID. Wird ein Prozess angepasst, ist die bisherige Vorlage im Testsystem zu entfernen oder eine neue zu verwenden; das klärt der Benutzer.
 
 ## 8. Schema erweitern
-Neue Objekttypen (Fachdaten, Fachdatenobjekte, Eingangstypzuordnung, weitere Zuordnungen) nur aus einem echten Beispielexport: Benutzer lädt den Export hoch, du übernimmst Kopfzeilen, Objekttyp-ID, Kanal und Blattnamen unverändert und leitest Standardwerte aus der Vorgabe des Benutzers ab. Du rätst keine Spalten. Nach der Änderung prüfst du, dass der Generator dieselben Kopfzeilen erzeugt wie der Export. Gehört ein Objekttyp zu einem anderen Transportkanal, bekommt er einen eigenen Kanal im Schema (Abschnitt `kanaele`, mit Kanal-Eigenschaften aus dem Export) und eigene Dateien.
+Neue Objekttypen (Fachdaten, Fachdatenobjekte, Eingangstypzuordnung, weitere Befehle, weitere Zuordnungen) nur aus einem echten Beispielexport: Benutzer lädt den Export hoch, du übernimmst Kopfzeilen, Objekttyp-ID, Kanal und Blattnamen unverändert und leitest Standardwerte aus der Vorgabe des Benutzers ab. Du rätst keine Spalten. Nach der Änderung prüfst du, dass der Generator dieselben Kopfzeilen erzeugt wie der Export. Gehört ein Objekttyp zu einem anderen Transportkanal, bekommt er einen eigenen Kanal im Schema (Abschnitt `kanaele`) und eigene Dateien. Neue Standardaktivitäten, Stellen oder dynamische Empfänger kommen aus einem Export des Zielsystems in die Kataloge des Schemas.
 
 ## 9. Annahmen
 Bestätigt im BAHT-Import (2026-12-03):
@@ -71,12 +81,16 @@ Bestätigt im BAHT-Import (2026-12-03):
 - AppVersion `BS4.2` und Exportbenutzer mit Leerzeichen.
 - Blattnamen auf 31 Zeichen gekürzt; openpyxl-Formatierung und Zeitstempel ohne Bedeutung.
 Offen bis zum nächsten Import:
-- Aufteilung in Phasen (Objekte, Zuordnungen) wird sauber importiert; Phase-2-Dateien mit Typen ohne Arbeitsblatt im Inhalt-Blatt.
-- Die Kanal-ID darf in mehreren Dateien vorkommen.
-- AppTitel `BS4.2` (bisher importiert mit dem längeren Titel), auch für den Ordnungspositions-Kanal.
+- Aufteilung in Phasen wird sauber importiert; Dateien mit Typen ohne Arbeitsblatt im Inhalt-Blatt.
+- Die Kanal-ID darf in mehreren Dateien vorkommen; AppTitel `BS4.2` auch für die neuen Kanäle.
 - Das Blatt Template steht ohne Blattnamen, wenn Prozessvorlagen referenziert werden.
-- Aktivierung: Die Zuordnung ohne Blatt `Ordnungsposition` (nur Verweis auf die bestehende Position) lässt sich vom Administrator importieren und verändert die Position nicht.
-- Aktivierung: Verweis `ziel_id:SubjectArea` mit der TransportID der bestehenden Position wird aufgelöst.
+- Aktivierung: Zuordnung ohne Blatt Ordnungsposition lässt sich vom Administrator importieren; `ziel_id:SubjectArea` wird aufgelöst.
+- Gruppen: Die Kurzbezeichnung de entspricht der ReferenceID, die der Befehl SetRecipient nutzt. Eine Gruppe mit sprechender TransportID ist importierbar.
+- Prozess: Standardaktivitäten werden als Kopie angelegt (kein Verweis auf die Standardaktivität), inklusive Arbeitsschritte und Menüaktionen.
+- Prozess: Zweig und Option werden über die gleiche Sequenznummer dem sequentiellen Platzhalter zugeordnet.
+- Prozess: Alle Objekte schreibgeschützt (`ReadOnly`) ist im Zielsystem zulässig.
+- Prozess: Dynamische Empfänger «Stelle in der (übergeordneten) Gruppe des Prozesseigentümers» brauchen zusätzlich eine Stelle; das testet der Benutzer.
+- Prozess: Sprechende IDs bei Vorlage und ProcessActivity, GUIDs bei allen anderen Objekten; die Aktivitätsobjekttyp-Referenz `TypeReference|...|System.Guid:TypeReference` wird aufgelöst.
 Jede bestätigte oder widerlegte Annahme wird im Import-Log vermerkt und im nächsten Release nachgeführt.
 
 ## 10. Grössenschätzung und Teil-Chats
@@ -86,4 +100,4 @@ Faustwerte (zu kalibrieren): Intake 3 bis 5 Nachrichten, Erzeugung und Prüfung 
 Repo und Ziel-Branch erfragen, nie ein Repo anlegen. Zuerst `code/STATUS.md` lesen. Ein Branch und ein PR je Slice (z. B. `and/slice-1-dossiertypen`). Vor dem Schreiben Repo, Branch und Dateiliste bestätigen lassen. Merge nur nach ausdrücklicher Bestätigung. STATUS.md und Log in jedem PR aktualisieren. In and, ans und ucg wird nie geschrieben.
 
 ## 12. Typische Fehler
-Struktur selbst ergänzen; Excel von Hand korrigieren; Standard- oder Fixwerte im Projekt ändern; Schema aus Vermutungen erweitern; Import-Ergebnis nicht festhalten; Prozessvorlagen oder Ordnungspositionen als vorhanden annehmen; Dateien nicht in Reihenfolge der Nummern importieren; die Ordnungsposition selbst mit einem Blatt ins Excel schreiben; die Aktivierung im Konfigurator importieren wollen.
+Struktur selbst ergänzen; Excel von Hand korrigieren; Standard- oder Fixwerte im Projekt ändern; Schema aus Vermutungen erweitern; Import-Ergebnis nicht festhalten; Prozessvorlagen oder Ordnungspositionen als vorhanden annehmen; Dateien nicht in Reihenfolge der Nummern importieren; die Ordnungsposition mit einem Blatt ins Excel schreiben; die Aktivierung im Konfigurator importieren wollen; Prozesse vor Gruppen oder Katalogen importieren; GUIDs im Excel von Hand ändern; nach einem Befehl SetRecipient einen anderen Empfänger als den Prozesseigentümer ohne Gruppe setzen.

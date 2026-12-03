@@ -1,0 +1,64 @@
+version: 1
+hinweis: Aus echten ActaNova-Exporten (4.8.10323 Neon) abgeleitet. Label und Pfad ergeben zusammen die zweizeilige Kopfzeile (Label, Zeilenumbruch, Pfad).
+reihenfolge:
+- FileTypeClassificationType
+- FileCaseTypeClassificationType
+- FileTypeClassificationTypeFileCaseTypeLink
+- FileHandlingObjectClassificationTypeProcessTemplateLink
+referenz_nur:
+  Template: e3d340ac-7e33-4b9e-bd16-9fbac4d9b9cb
+aliases:
+  FileTypeClassificationType:
+    object_type_id: 787fa07e-1935-4753-9ebf-65d7c5a095da
+    sheet: Dossiertyp
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: include_case_file_type_assignments, label: Geschäftsfalltypzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.FileTypeClassificationType.IncludeSubjectAreaCaseFileTypeAssignments, default: false}
+    - {key: include_file_case_type_assignments, label: Geschäftsartzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.BaseFileTypeClassificationType.IncludeSubjectAreaFileCaseTypeAssignments, default: false}
+    - {key: include_process_template_assignments, label: Prozessvorlagenzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.IncludeSubjectAreaProcessTemplateAssignments, default: false}
+    - {key: process_start_required, label: Prozessstart erforderlich, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.ProcessStartRequired}
+    - {key: priority_level, label: Priorisierungsstufe, path: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.PriorityLevel, default: Standard}
+    - {key: is_initial, label: Initialwert, path: Rubicon.Domain.Favorites.DefineInitialValueMixin.IsDefinedAsInitialValue, default: false}
+    - {key: is_active, label: Aktiv, path: ActaNova.Domain.Classifications.BaseClassificationType.IsActive, default: true}
+    - {key: valid_from, label: Gültig von, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidFrom}
+    - {key: valid_to, label: Gültig bis, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidTo}
+    - {key: name_de, label: 'Bezeichnung:de', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:de'}
+    - {key: name_en, label: 'Bezeichnung:en', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:en'}
+    - {key: name_fr, label: 'Bezeichnung:fr', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:fr'}
+    - {key: name_it, label: 'Bezeichnung:it', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:it'}
+    - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
+    - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
+  FileCaseTypeClassificationType:
+    object_type_id: 9880e7a1-d0a2-4de4-858e-e68f39dd0dd6
+    sheet: Geschäftsart
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: include_process_template_assignments, label: Prozessvorlagenzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.IncludeSubjectAreaProcessTemplateAssignments, default: false}
+    - {key: process_start_required, label: Prozessstart erforderlich, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.ProcessStartRequired}
+    - {key: priority_level, label: Priorisierungsstufe, path: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.PriorityLevel, default: Standard}
+    - {key: is_initial, label: Initialwert, path: Rubicon.Domain.Favorites.DefineInitialValueMixin.IsDefinedAsInitialValue, default: false}
+    - {key: is_active, label: Aktiv, path: ActaNova.Domain.Classifications.BaseClassificationType.IsActive, default: true}
+    - {key: valid_from, label: Gültig von, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidFrom}
+    - {key: valid_to, label: Gültig bis, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidTo}
+    - {key: name_de, label: 'Bezeichnung:de', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:de'}
+    - {key: name_en, label: 'Bezeichnung:en', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:en'}
+    - {key: name_fr, label: 'Bezeichnung:fr', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:fr'}
+    - {key: name_it, label: 'Bezeichnung:it', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:it'}
+    - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
+    - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
+  FileTypeClassificationTypeFileCaseTypeLink:
+    object_type_id: 6d105af6-b1cf-4d93-ae33-6449f8481fc9
+    sheet: Geschäftsartzuordnung für Dossi
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: file_type, label: FileType, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.FileType}
+    - {key: file_case_type, label: Geschäftsart, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.FileCaseType}
+    - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.IsInitialValue}
+  FileHandlingObjectClassificationTypeProcessTemplateLink:
+    object_type_id: 56be2d8a-06a4-45be-902d-259133b44ef6
+    sheet: Prozessvorlagen
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: classification_type, label: ClassificationType, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.ClassificationType}
+    - {key: process_template, label: Prozessvorlage, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.ProcessTemplate}
+    - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.IsInitialValue}

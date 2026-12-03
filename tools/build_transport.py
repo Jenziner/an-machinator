@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# ActaNova-Transportdatei (xlsx) aus der Spezifikation erzeugen.
-# Aufruf: python3 tools/build_transport.py <projekt>/docs/actanova <ausgabe.xlsx>
-# Benoetigt: pyyaml, openpyxl. Liest kontext.yaml und spec/typen.yaml (Format siehe ans-Repo).
+# ActaNova-Transportdateien (xlsx) aus der Spezifikation erzeugen.
+# Aufruf: python3 tools/build_transport.py <projekt-root> <ausgabeordner>      Beispiel: python3 tools/build_transport.py . code
+# Benoetigt: pyyaml, openpyxl. Liest spec/kontext.yaml und spec/typen.yaml.
+# Phase 1 (objekte): Objekte ohne Verweise. Phase 2 (zuordnungen): Dateien, die nur noch referenzieren.
+# Dateinamen: NN_Name.xlsx, NN fortlaufend pro Lauf. Fixwerte (Kanal, App, Benutzer, Kultur) stehen im Schema.
 import json, pathlib, re, sys, datetime
 import yaml
 import openpyxl
@@ -9,15 +11,11 @@ from openpyxl.styles import Font
 
 HERE = pathlib.Path(__file__).resolve().parent
 SCHEMA = yaml.safe_load((HERE / 'schema' / 'transport-types.yaml').read_text(encoding='utf-8'))
+KANAL = SCHEMA['kanal']
 FT, FC, LK, PT = SCHEMA['reihenfolge']
 SEG = re.compile(r'^[A-Za-z0-9]+$')
+REFKEYS = ('file_type', 'file_case_type', 'classification_type', 'process_template')
 errors, warnings = [], []
-
-
-def load(root):
-    ctx = yaml.safe_load((root / 'kontext.yaml').read_text(encoding='utf-8'))
-    spec = yaml.safe_load((root / 'spec' / 'typen.yaml').read_text(encoding='utf-8'))
-    return ctx, spec
 
 
 def prefix(ctx):
@@ -37,28 +35,21 @@ def tid(pre, typ):
     return t
 
 
-def build(root, out):
-    ctx, spec = load(pathlib.Path(root))
+def compute_rows(ctx, spec):
     pre = prefix(ctx)
     dts, gas, pvs = spec.get('dossiertypen') or [], spec.get('geschaeftsarten') or [], spec.get('prozessvorlagen') or []
     ids = {}
-    for kind, items in (('DT', dts), ('GA', gas), ('PV', pvs)):
-        for it in items:
-            if it['id'] in ids:
-                errors.append('ID doppelt: ' + it['id'])
-            ids[it['id']] = it
-    typs = {}
+    for it in dts + gas + pvs:
+        if it['id'] in ids:
+            errors.append('ID doppelt: ' + it['id'])
+        ids[it['id']] = it
+    seen = set()
     for it in dts + gas:
-        key = ('DT' if it['id'].startswith('DT') else 'GA', it['typ'])
-        if key in typs:
+        key = (it['id'][:2], it['typ'])
+        if key in seen:
             errors.append('Typ-Kuerzel doppelt: ' + str(key))
-        typs[key] = it
-    tids = {}
-    for it in dts + gas:
-        tids[it['id']] = tid(pre, it['typ'])
-    for pv in pvs:
-        pv['_ref'] = pv['ziel_id'] + ':Template'
-
+        seen.add(key)
+    tids = {it['id']: tid(pre, it['typ']) for it in dts + gas}
     rows = {FT: [], FC: [], LK: [], PT: []}
 
     def names(it):
@@ -78,7 +69,7 @@ def build(root, out):
         r = {'transport_id': tids[it['id']], 'process_start_required': pstart(it)}
         r.update(names(it)); rows[FT].append(r)
         for i, g in enumerate(it.get('geschaeftsarten') or []):
-            if g['ref'] not in tids:
+            if g['ref'] not in tids or not g['ref'].startswith('GA'):
                 errors.append(it['id'] + ': unbekannte Geschaeftsart ' + g['ref']); continue
             rows[LK].append({'transport_id': tid(pre, it['typ'] + '-' + ids[g['ref']]['typ']),
                              'file_type': tids[it['id']] + ':' + FT,
@@ -94,22 +85,20 @@ def build(root, out):
                 errors.append(it['id'] + ': unbekannte Prozessvorlage ' + p['ref']); continue
             rows[PT].append({'transport_id': tid(pre, it['typ'] + '-' + p['ref']),
                              'classification_type': tids[it['id']] + ':' + alias,
-                             'process_template': ids[p['ref']]['_ref'],
+                             'process_template': ids[p['ref']]['ziel_id'] + ':Template',
                              'is_initial': bool(p.get('initialwert', i == 0))})
-    if errors:
-        return False
+    return rows
 
+
+def write_file(path, name, aliases, rows):
     wb = openpyxl.Workbook(); inh = wb.active; inh.title = 'Inhalt'
     now = datetime.datetime.now().astimezone()
-    kn = ctx['actanova']
-    props = {'AppVersion': kn['app_version'], 'AppTitle': kn['app_title'],
-             'IncludeProcessTemplateAssignments': 1, 'IncludeFileCaseTypeAssignments': 1, 'IncludeCaseFileTypeAssignments': 0,
-             'Name': ctx['gekonf_name'] + '_' + now.strftime('%d%m%Y_%H%M%S'),
-             'ExportDateTime': now.isoformat(timespec='microseconds'),
-             'ExportingUserDisplayName': kn.get('export_user', 'ans/and Generator'), 'CultureString': kn.get('kultur', 'de-CH')}
+    props = dict(AppVersion=KANAL['app_version'], AppTitle=KANAL['app_title'], **KANAL['include'])
+    props.update({'Name': name, 'ExportDateTime': now.isoformat(timespec='microseconds'),
+                  'ExportingUserDisplayName': KANAL['export_user'], 'CultureString': KANAL['kultur']})
     bold = Font(bold=True)
     inh['A1'] = 'Transportkanal'; inh.merge_cells('A1:B1')
-    for r, (a, b) in enumerate([('ID', kn['kanal_id']), ('Technischer Bezeichner des Transportkanals', 'BaseClassificationTypeTransportChannel'),
+    for r, (a, b) in enumerate([('ID', KANAL['id']), ('Technischer Bezeichner des Transportkanals', KANAL['bezeichner']),
                                 ('Transportkanal-Eigenschaften', json.dumps(props, ensure_ascii=False, separators=(',', ':')))], start=2):
         inh.cell(r, 1, a); inh.cell(r, 2, b)
     inh['A7'] = 'Arbeitsblatt-Zuordnungen'; inh.merge_cells('A7:C7')
@@ -119,9 +108,8 @@ def build(root, out):
         inh[c].font = bold
     inh.column_dimensions['A'].width = 51; inh.column_dimensions['B'].width = 38; inh.column_dimensions['C'].width = 30
     line = 9
-    for alias in (FT, FC, LK, PT):
-        if not rows[alias]:
-            continue
+    referenced = set()
+    for alias in aliases:
         a = SCHEMA['aliases'][alias]
         inh.cell(line, 1, alias); inh.cell(line, 2, a['object_type_id']); inh.cell(line, 3, a['sheet']); line += 1
         ws = wb.create_sheet(a['sheet'])
@@ -134,20 +122,58 @@ def build(root, out):
                 v = row.get(col['key'], col.get('default'))
                 if v is not None and v != '':
                     ws.cell(r, c, v)
+            for k in REFKEYS:
+                if isinstance(row.get(k), str) and ':' in row[k]:
+                    referenced.add(row[k].rsplit(':', 1)[1])
         ws.freeze_panes = 'A2'
-    if rows[PT]:
-        inh.cell(line, 1, 'Template'); inh.cell(line, 2, SCHEMA['referenz_nur']['Template'])
-    wb.save(out)
-    return True
+    for alias in list(SCHEMA['reihenfolge']) + list(SCHEMA['referenz_nur']):
+        if alias in referenced and alias not in aliases:
+            oid = SCHEMA['aliases'][alias]['object_type_id'] if alias in SCHEMA['aliases'] else SCHEMA['referenz_nur'][alias]
+            inh.cell(line, 1, alias); inh.cell(line, 2, oid); line += 1
+    wb.save(path)
+
+
+def build(root, outdir):
+    root = pathlib.Path(root); outdir = pathlib.Path(outdir)
+    ctx = yaml.safe_load((root / 'spec' / 'kontext.yaml').read_text(encoding='utf-8'))
+    spec = yaml.safe_load((root / 'spec' / 'typen.yaml').read_text(encoding='utf-8')) or {}
+    rows = compute_rows(ctx, spec)
+    if errors:
+        return []
+    outdir.mkdir(parents=True, exist_ok=True)
+    for old in outdir.glob('[0-9][0-9]_*.xlsx'):
+        old.unlink()
+    plan = []
+    for phase in SCHEMA['phasen']:
+        al = [a for a in SCHEMA['reihenfolge'] if SCHEMA['aliases'][a]['phase'] == phase and rows[a]]
+        if not al:
+            continue
+        if len(al) == 1:
+            base = SCHEMA['aliases'][al[0]]['kurzname']
+        else:
+            base = KANAL['kurzname'] if phase == 'objekte' else 'Zuordnungen'
+        plan.append((base, al))
+    files = []
+    for n, (base, al) in enumerate(plan, 1):
+        name = '%02d_%s' % (n, base)
+        write_file(outdir / (name + '.xlsx'), name, al, rows)
+        files.append(name + '.xlsx')
+    return files
 
 
 if __name__ == '__main__':
     if len(sys.argv) != 3:
-        sys.exit('Aufruf: build_transport.py <docs/actanova> <ausgabe.xlsx>')
-    ok = build(sys.argv[1], sys.argv[2])
+        sys.exit('Aufruf: build_transport.py <projekt-root> <ausgabeordner>')
+    res = build(sys.argv[1], sys.argv[2])
     for w in warnings:
         print('[WARNUNG] ' + w)
     for e in errors:
         print('[FEHLER] ' + e)
-    print('OK: ' + sys.argv[2] if ok else 'Abbruch')
-    sys.exit(0 if ok else 1)
+    if errors:
+        print('Abbruch')
+        sys.exit(1)
+    if not res:
+        print('Nichts zu erzeugen (keine Typen in spec/typen.yaml)')
+        sys.exit(0)
+    for f in res:
+        print('OK: ' + sys.argv[2] + '/' + f)

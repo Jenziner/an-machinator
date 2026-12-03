@@ -1,15 +1,18 @@
 # Import-Log
 
-Jeder Import in ein ActaNova-System wird festgehalten. Fehlerklassen: A Generator/Schema, B Spezifikation, C Umgebung/Daten.
+Jeder Import in ein ActaNova-System wird festgehalten, je Datei in der Reihenfolge der Nummern. Fehlerklassen: A Generator/Schema, B Spezifikation, C Umgebung/Daten.
 
 | Datum | Datei | Slice | and-Version | Zielsystem | Ergebnis | Meldung | Klasse | Ursache | Massnahme |
 |---|---|---|---|---|---|---|---|---|---|
-| [JJJJ-MM-TT] | [Dateiname.xlsx] | 1 | v1.0.0 | [Test] | Erfolg / Fehler | [Text] | A / B / C | [Ursache] | [Massnahme] |
+| [JJJJ-MM-TT] | [01_Name.xlsx] | 1 | v2.0.0 | [Test] | Erfolg / Fehler | [Text] | A / B / C | [Ursache] | [Massnahme] |
 
 ## Annahmen
 
 | Annahme | Status (offen / bestätigt / widerlegt) | Beleg |
 |---|---|---|
-| Verknüpfungs-TransportID im Muster Typ-Typ | offen | |
-| Kanal-ID mehrfach verwendbar | offen | |
-| Mehrere Objekttypen in einer Datei | offen | |
+| Verknüpfungs-TransportID im Muster Typ-Typ und Bindestriche | bestätigt (BAHT 2026-12-03) | |
+| Mehrere Objekttypen in einer Datei | bestätigt (BAHT 2026-12-03) | |
+| Zwei Phasen: Objekte, dann Zuordnungen mit Typen ohne Arbeitsblatt im Inhalt-Blatt | offen | |
+| Kanal-ID in mehreren Dateien | offen | |
+| AppTitle BS4.2 | offen | |
+| Blatt Template ohne Blattnamen bei Prozessvorlagen | offen | |

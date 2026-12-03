@@ -10,14 +10,14 @@
 | Gesprächspartner (Rolle) | [Name/Rolle] |
 | Niveau | Profi / Fachexperte / Neuling |
 | Sprache | [Deutsch] |
-| and-Version | [z. B. v1.0.0] |
-| ans-Version | [aus docs/actanova/kontext.yaml] |
+| and-Version | [z. B. v2.0.0] |
+| ans-Version | [aus spec/kontext.yaml] |
 
 ## Slices
 
-| Slice | Inhalt (Typen) | Erzeugt am | Import-Test | Ergebnis |
-|---|---|---|---|---|
-| 1 | [DT-001, GA-001, ...] | | offen | |
+| Slice | Inhalt (Typen) | Erzeugt am | Dateien | Import-Test | Ergebnis |
+|---|---|---|---|---|---|
+| 1 | [DT-001, GA-001, ...] | | [01_..., 02_...] | offen | |
 
 ## Rückmeldungen an ans
 

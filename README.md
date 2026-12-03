@@ -10,14 +10,25 @@ Teil der Kette: **ucg** (fachliche Use-Case-Doku) → **ans** (ActaNova-Spezifik
 |---|---|
 | `system-prompt.md` | Text für das Instructions-Feld des Spaces |
 | `playbook.md` | Verbindliches Regelwerk (Erzeugung, Prüfung, Import-Test) |
-| `tools/build_transport.py` | Generator: Spezifikation → Transport-xlsx |
-| `tools/schema/transport-types.yaml` | Spalten, Objekttyp-IDs und Standardwerte, aus echten Exporten abgeleitet |
+| `tools/build_transport.py` | Generator: Spezifikation → nummerierte Transport-xlsx |
+| `tools/schema/transport-types.yaml` | Fixwerte, Spalten, Objekttyp-IDs und Standardwerte, aus echten Exporten abgeleitet |
 | `templates/` | Vorlagen: Status, Import-Log, GitHub-Action |
 | `CHANGELOG.md` | Änderungen je Version |
 
-## Eingaben aus dem Projekt-Repo
+## Struktur des Projekt-Repos
 
-`docs/actanova/kontext.yaml` und `docs/actanova/spec/typen.yaml` (aus ans), dazu die UC-Doku (ucg). Der Generator kopiert sich mit seinem Schema ins Projekt (`tools/`).
+```
+.github/workflows/   Actions (ans-check, build-transport)
+docs/                UC-Doku (ucg)
+spec/                ActaNova-Spezifikation (ans), Eingabe für and
+code/                Transportdateien NN_*.xlsx, STATUS.md, IMPORT-LOG.md (and)
+tools/               Skripte (ans_check.py, build_transport.py, schema/)
+README.md
+```
+
+## Erzeugung
+
+`python3 tools/build_transport.py . code` liest `spec/kontext.yaml` und `spec/typen.yaml` und schreibt nummerierte Dateien nach `code/`: zuerst alle Objekte (Phase 1), dann die Dateien, die nur noch referenzieren (Phase 2). Die GitHub-Action macht das bei jedem Pull Request und committet die Dateien auf den PR-Branch.
 
 ## Space einrichten
 
@@ -31,11 +42,11 @@ Fallback ohne Zugriff auf dieses Repo: `playbook.md`, `tools/` und `templates/` 
 
 Semantic Versioning (`vMAJOR.MINOR.PATCH`), Tag und GitHub Release je Version, Notizen aus `CHANGELOG.md`. `main` wird nur per Pull Request geändert. Der System-Prompt verweist auf einen Tag.
 
-## Abgedeckte Objekttypen (v1.0.0)
+## Abgedeckte Objekttypen (v2.0.0)
 
-Dossiertyp, Geschäftsart, Geschäftsartzuordnung für Dossiertyp, Prozessvorlagenzuordnung. Weitere Typen (Fachdaten, Fachdatenobjekte) folgen in späteren Durchstüchen und werden immer aus einem echten Beispielexport abgeleitet.
+Dossiertyp, Geschäftsart, Geschäftsartzuordnung für Dossiertyp, Prozessvorlagenzuordnung. Weitere Typen folgen aus echten Beispielexporten: Ordnungsposition (v2.1.0), Fachdaten (v2.2.0), Prozess minimal (v2.3.0).
 
 ## Offen
 
 - Lizenz festlegen.
-- Annahmen aus dem Playbook (Abschnitt 9) mit dem ersten erfolgreichen Import bestätigen.
+- Annahmen aus dem Playbook (Abschnitt 9) mit Importen bestätigen.

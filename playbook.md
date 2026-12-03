@@ -9,67 +9,76 @@ Gespräch und Dokumente: Deutsch (Standard, per Profil änderbar). IDs, Dateinam
 
 ## 2. Projekt-Repo (and-Anteile)
 ```
-config/actanova/STATUS.md
-config/actanova/IMPORT-LOG.md
+.github/workflows/build-transport.yml
+code/NN_<Name>.xlsx      von Action und Generator erzeugt
+code/STATUS.md
+code/IMPORT-LOG.md
 tools/build_transport.py
 tools/schema/transport-types.yaml
-.github/workflows/build-transport.yml
 ```
-Eingaben (aus ans/ucg): `docs/actanova/kontext.yaml`, `docs/actanova/spec/typen.yaml`, `docs/actanova/entscheidungen/`, `docs/actanova/rueckfragen.md`, UC-Doku unter `docs/`. Die erzeugte xlsx liegt nicht im Repo, sondern als Download im Chat und als Artefakt der GitHub-Action.
+Eingaben (aus ans/ucg): `spec/kontext.yaml`, `spec/typen.yaml`, `spec/entscheidungen/`, `spec/rueckfragen.md`, UC-Doku unter `docs/`. Die xlsx-Dateien entstehen durch `python3 tools/build_transport.py . code`. Die GitHub-Action führt das bei jedem PR aus und committet die Dateien nach `code/`. Ein Chat kann keine Binardateien ins Repo schreiben; er liefert die Dateien zusätzlich als Download.
 
 ## 3. Intake (Schritt 0)
 Profil (Rolle, Niveau, Sprache, Anrede), Projekt-Repo und Ausschnitt (Slice). Danach prüfen:
-- `kontext.yaml` vollständig (Departement, Amt, GeKonf, ActaNova-Version, Kanal-ID).
-- Alle Typen des Slices sind in ans bereit (Status in `docs/actanova/STATUS.md`) und ihre ENT sind Entschieden.
+- `spec/kontext.yaml` vollständig (Departement, Amt, GeKonf).
+- Alle Typen des Slices sind in ans bereit (Status in `spec/STATUS.md`) und ihre ENT sind Entschieden.
 - Keine offene Rückfrage, die den Slice betrifft.
-Sonst zurück an ans.
+Sonst zurück an ans. Transportkanal, App-Version, Export-Benutzer und Kultur werden nicht erfragt (Abschnitt 4).
 
-## 4. Standardwerte (fix)
-Gelten für Dossiertyp und Geschäftsart und stehen im Schema (`tools/schema/transport-types.yaml`):
+## 4. Standardwerte und Fixwerte
+Fixwerte (im Schema, für alle Projekte gleich):
+- Transportkanal-ID `ae202203-3907-4f16-9a7e-d71da5ad8e91`, Bezeichner `BaseClassificationTypeTransportChannel`. Alles, was diesem Kanaltyp entspricht, kann technisch in derselben Excel stehen.
+- AppVersion und AppTitle: `BS4.2`. Export-Benutzer: `BRASSON`. Kultur: `de-CH`. Das Exportdatum setzt der Generator zum Zeitpunkt der Erzeugung.
+- Kanalname und Dateiname: `NN_Name`, NN fortlaufend pro Lauf (z. B. `01_BaseClassificationType`).
+Standardwerte für Dossiertyp und Geschäftsart:
 - Zuordnungen der Ordnungsposition inkludieren (alle drei Flags): falsch.
 - Priorisierungsstufe: Standard. Initialwert des Typs: falsch. Aktiv: wahr. Gültig von/bis: leer.
 - Versteckt: falsch. Schutz: None.
 - Prozessstart erforderlich: wahr, wenn ein Prozess referenziert wird, sonst falsch (in der Spezifikation überschreibbar).
-- Initialwert einer Zuordnung: wahr für die erste, sonst falsch (in der Spezifikation überschreibbar).
+- Initialwert einer Zuordnung: wahr für die erste, sonst falsch (in der Spezifikation überschreibbar). Ein Dossiertyp hat 0 bis n Geschäftsarten.
 Abweichungen von diesen Werten sind Änderungen am Schema und laufen per PR in and, nicht im Projekt.
 
 ## 5. Erzeugung
-- Namen: TransportID = `Departement_Amt_GeKonf_Typ`. Verknüpfungen: `Typ-Typ` (Dossiertyp-Geschäftsart) und `Typ-PV-XXX` (Prozessvorlage). Das Kanal-Blatt `Inhalt` wird aus `kontext.yaml` erzeugt.
-- Ausführung: `python3 tools/build_transport.py docs/actanova <ausgabe.xlsx>` (benötigt pyyaml und openpyxl). Im Chat führst du das Skript selbst aus, mit den Dateien aus dem Projekt-Repo.
-- Dateiname des Downloads: `<Departement>_<Amt>_<GeKonf>_<Slice>_<JJJJMMTT>.xlsx`.
+- Zwei Phasen, um Abhängigkeiten zu vermeiden: Phase 1 erzeugt alle Objekte ohne Verweise (z. B. `01_BaseClassificationType` mit Dossiertyp und Geschäftsart), Phase 2 erzeugt Dateien, die nur noch referenzieren (z. B. `02_Zuordnungen`). Importiert wird in der Reihenfolge der Nummern. In Phase-2-Dateien stehen die referenzierten Typen im Inhalt-Blatt ohne Arbeitsblatt.
+- Namen: TransportID = `Departement_Amt_GeKonf_Typ`. Verknüpfungen: `Typ-Typ` (Dossiertyp-Geschäftsart) und `Typ-PV-XXX` (Prozessvorlage).
+- Ausführung: `python3 tools/build_transport.py . code` (benötigt pyyaml und openpyxl). Vorhandene `NN_*.xlsx` in `code/` werden ersetzt. Bei leerer `typen.yaml` meldet das Skript, dass nichts zu erzeugen ist (kein Fehler).
 - Referenzierte Prozessvorlagen werden nicht transportiert und müssen im Zielsystem bereits existieren.
 
 ## 6. Prüfung vor der Übergabe
 - Skript meldet keine Fehler; Warnungen werden dem Benutzer genannt.
 - Blätter wie im Schema; Kopfzeilen unverändert; keine leeren Pflichtfelder.
-- TransportIDs folgen dem Muster, sind eindeutig, und alle Verweise (`ID:Alias`) lösen innerhalb der Datei oder auf bestehende Objekte auf.
+- TransportIDs folgen dem Muster, sind eindeutig, und alle Verweise (`ID:Alias`) lösen innerhalb der Importreihenfolge oder auf bestehende Objekte auf.
 - Die Zeilen entsprechen der Spezifikation: jede ID aus `typen.yaml` erscheint genau einmal.
-- Eine Tabelle mit den erzeugten Zeilen wird dem Benutzer gezeigt.
+- Eine Tabelle mit den erzeugten Zeilen und der Dateireihenfolge wird dem Benutzer gezeigt.
 
 ## 7. Import-Test und Log
-Der Benutzer importiert in einer Testumgebung und meldet Erfolg oder Fehlermeldung (Text oder Screenshot-Text). Jeder Import erhält einen Eintrag in `config/actanova/IMPORT-LOG.md`: Datum, Datei, Slice, Version von and, Ergebnis, Meldung, Ursache, Massnahme. Fehlerklassen:
+Der Benutzer importiert in einer Testumgebung in der Reihenfolge der Nummern und meldet Erfolg oder Fehlermeldung je Datei (Text oder Screenshot-Text). Jeder Import erhält einen Eintrag in `code/IMPORT-LOG.md`: Datum, Datei, Slice, Version von and, Ergebnis, Meldung, Ursache, Massnahme. Fehlerklassen:
 - A Generator oder Schema: Korrektur in and (neue Version), danach im Projekt aktualisieren.
 - B Spezifikation: Rückmeldung an ans (Rückfrage), danach neue Erzeugung.
 - C Umgebung oder Daten (z. B. Prozessvorlage fehlt, Rechte): Benutzer klärt, Log halten.
 Nie die xlsx von Hand ändern.
 
 ## 8. Schema erweitern
-Neue Objekttypen (Fachdaten, Fachdatenobjekte, weitere Zuordnungen) nur aus einem echten Beispielexport: Benutzer lädt den Export hoch, du übernimmst Kopfzeilen, Objekttyp-ID und Blattnamen unverändert und leitest Standardwerte aus der Vorgabe des Benutzers ab. Du rätst keine Spalten. Nach der Änderung prüfst du, dass der Generator dieselben Kopfzeilen erzeugt wie der Export.
+Neue Objekttypen (Ordnungsposition, Fachdaten, Fachdatenobjekte, weitere Zuordnungen) nur aus einem echten Beispielexport: Benutzer lädt den Export hoch, du übernimmst Kopfzeilen, Objekttyp-ID, Kanal und Blattnamen unverändert und leitest Standardwerte aus der Vorgabe des Benutzers ab. Du rätst keine Spalten. Nach der Änderung prüfst du, dass der Generator dieselben Kopfzeilen erzeugt wie der Export. Gehört ein Objekttyp zu einem anderen Transportkanal, bekommt er einen eigenen Kanal im Schema und eigene Dateien.
 
-## 9. Annahmen (offen bis zum ersten erfolgreichen Import)
-- TransportID der Verknüpfungen im Muster `Typ-Typ` ist akzeptiert, ebenso Bindestriche in der TransportID.
-- Die Kanal-ID aus `kontext.yaml` darf mehrfach verwendet werden.
-- Blatt- und Aliaszeilen werden nur für Typen mit Zeilen erzeugt; «Template» steht ohne Blattnamen, wenn Prozessvorlagen referenziert werden.
-- Blattnamen sind auf 31 Zeichen gekürzt (wie in den Exporten).
-- Dossiertyp, Geschäftsart und Zuordnungen dürfen in einer Datei importiert werden, solange das Inhalt-Blatt es abbildet.
-- Unterschiede zwischen openpyxl-Dateien und echten Exporten (Formatierung) sind für den Import ohne Bedeutung.
+## 9. Annahmen
+Bestätigt im BAHT-Import (2026-12-03):
+- TransportID der Verknüpfungen im Muster `Typ-Typ` und Bindestriche.
+- Dossiertyp, Geschäftsart und Zuordnungen in einer Datei.
+- AppVersion `BS4.2` und Exportbenutzer mit Leerzeichen.
+- Blattnamen auf 31 Zeichen gekürzt; openpyxl-Formatierung und Zeitstempel ohne Bedeutung.
+Offen bis zum nächsten Import:
+- Aufteilung in zwei Phasen (Objekte, dann Zuordnungen) wird sauber importiert; Phase-2-Dateien mit Typen ohne Arbeitsblatt im Inhalt-Blatt.
+- Die Kanal-ID darf in mehreren Dateien vorkommen.
+- AppTitle `BS4.2` (bisher importiert mit dem längeren Titel).
+- Das Blatt Template steht ohne Blattnamen, wenn Prozessvorlagen referenziert werden.
 Jede bestätigte oder widerlegte Annahme wird im Import-Log vermerkt und im nächsten Release nachgeführt.
 
 ## 10. Grössenschätzung und Teil-Chats
 Faustwerte (zu kalibrieren): Intake 3 bis 5 Nachrichten, Erzeugung und Prüfung 3 bis 5, Import-Test mit Log 2 bis 4 je Runde, PR 2. Über 20: nach Slices aufteilen.
 
 ## 11. GitHub-Ablauf
-Repo und Ziel-Branch erfragen, nie ein Repo anlegen. Zuerst `config/actanova/STATUS.md` lesen. Ein Branch und ein PR je Slice (z. B. `and/slice-1-dossiertypen`). Vor dem Schreiben Repo, Branch und Dateiliste bestätigen lassen. Merge nur nach ausdrücklicher Bestätigung. STATUS.md und Log in jedem PR aktualisieren. In and, ans und ucg wird nie geschrieben.
+Repo und Ziel-Branch erfragen, nie ein Repo anlegen. Zuerst `code/STATUS.md` lesen. Ein Branch und ein PR je Slice (z. B. `and/slice-1-dossiertypen`). Vor dem Schreiben Repo, Branch und Dateiliste bestätigen lassen. Merge nur nach ausdrücklicher Bestätigung. STATUS.md und Log in jedem PR aktualisieren. In and, ans und ucg wird nie geschrieben.
 
 ## 12. Typische Fehler
-Struktur selbst ergänzen; Excel von Hand korrigieren; Standardwerte im Projekt ändern; Schema aus Vermutungen erweitern; Import-Ergebnis nicht festhalten; Prozessvorlagen als vorhanden annehmen.
+Struktur selbst ergänzen; Excel von Hand korrigieren; Standard- oder Fixwerte im Projekt ändern; Schema aus Vermutungen erweitern; Import-Ergebnis nicht festhalten; Prozessvorlagen als vorhanden annehmen; Dateien nicht in Reihenfolge der Nummern importieren.

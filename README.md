@@ -11,7 +11,7 @@ Teil der Kette: **ucg** (fachliche Use-Case-Doku) → **ans** (ActaNova-Spezifik
 | `system-prompt.md` | Text für das Instructions-Feld des Spaces |
 | `playbook.md` | Verbindliches Regelwerk (Erzeugung, Prüfung, Import-Test) |
 | `tools/build_transport.py` | Generator: Spezifikation → nummerierte Transport-xlsx |
-| `tools/schema/transport-types.yaml` | Fixwerte, Spalten, Objekttyp-IDs und Standardwerte, aus echten Exporten abgeleitet |
+| `tools/schema/transport-types.yaml` | Fixwerte, Kanäle, Spalten, Objekttyp-IDs und Standardwerte, aus echten Exporten abgeleitet |
 | `templates/` | Vorlagen: Status, Import-Log, GitHub-Action |
 | `CHANGELOG.md` | Änderungen je Version |
 
@@ -28,7 +28,7 @@ README.md
 
 ## Erzeugung
 
-`python3 tools/build_transport.py . code` liest `spec/kontext.yaml` und `spec/typen.yaml` und schreibt nummerierte Dateien nach `code/`: zuerst alle Objekte (Phase 1), dann die Dateien, die nur noch referenzieren (Phase 2). Die GitHub-Action macht das bei jedem Pull Request und committet die Dateien auf den PR-Branch.
+`python3 tools/build_transport.py . code` liest `spec/kontext.yaml` und `spec/typen.yaml` und schreibt nummerierte Dateien nach `code/`: zuerst alle Objekte (Phase 1), dann die Dateien, die nur noch referenzieren (Phase 2), zuletzt die Aktivierung (Phase 3, vom Administrator zu importieren). Die GitHub-Action macht das bei jedem Pull Request und committet die Dateien auf den PR-Branch.
 
 ## Space einrichten
 
@@ -42,9 +42,9 @@ Fallback ohne Zugriff auf dieses Repo: `playbook.md`, `tools/` und `templates/` 
 
 Semantic Versioning (`vMAJOR.MINOR.PATCH`), Tag und GitHub Release je Version, Notizen aus `CHANGELOG.md`. `main` wird nur per Pull Request geändert. Der System-Prompt verweist auf einen Tag.
 
-## Abgedeckte Objekttypen (v2.0.0)
+## Abgedeckte Objekttypen (v2.1.0)
 
-Dossiertyp, Geschäftsart, Geschäftsartzuordnung für Dossiertyp, Prozessvorlagenzuordnung. Weitere Typen folgen aus echten Beispielexporten: Ordnungsposition (v2.1.0), Fachdaten (v2.2.0), Prozess minimal (v2.3.0).
+Dossiertyp, Geschäftsart, Geschäftsartzuordnung für Dossiertyp, Prozessvorlagenzuordnung, Dossiertypzuordnung zur Ordnungsposition (Aktivierung). Weitere Typen folgen aus echten Beispielexporten: Fachdaten (v2.2.0), Prozess minimal (v2.3.0). Offen: Eingangstypzuordnung, Aufbewahrung.
 
 ## Offen
 

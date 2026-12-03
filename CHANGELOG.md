@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.1.0
+
+Ordnungsposition als Aktivierung der GeKonf (Durchstich 2).
+
+- Neuer Transportkanal `SubjectAreaTransportChannel` (ID `a4181fde-d3a1-4ce0-b879-f169f87cf6aa`) mit eigenen Kanal-Eigenschaften aus dem Beispielexport. App-Version, App-Titel, Export-Benutzer und Kultur bleiben Fixwerte für alle Kanäle.
+- Neues Objekt `SubjectAreaFileTypeLink` (Blatt `Dossiertypzuordnung`): Kopfzeilen aus dem Export. Verfügbarkeit fest `File`, übergeordneter Dossiertyp leer.
+- Die Ordnungsposition selbst hat kein Blatt (sie wird nicht verändert). Sie steht nur im Inhalt-Blatt als referenzierter Typ; die Zuordnung verweist mit `ziel_id:SubjectArea` auf die bestehende Position.
+- Phase 3 (aktivierung): Die Datei `NN_Aktivierung.xlsx` ist immer die letzte Nummer. Der Konfigurator darf sie nicht importieren; der Administrator importiert sie oder stellt die Zuordnung von Hand ein.
+- Initialwert: bei einem Dossiertyp je Position automatisch wahr; bei mehreren muss die Spezifikation genau einen festlegen (sonst Warnung, bei mehr als einem Fehler).
+- TransportID der Zuordnung: `Departement_Amt_GeKonf_<Kuerzel>-<Typ>` (z. B. `UVEK_BAHT_SZL_OP9-Zulassung`).
+- Warnung, wenn ein Dossiertyp keiner Ordnungsposition zugeordnet ist.
+- Schema v3: `kanaele` und `fix` getrennt; Aliase tragen ihren Kanal.
+- Nicht enthalten: Eingangstypzuordnung (spätere Version) und Aufbewahrung.
+
 ## v2.0.0
 
 Strukturwechsel und Bereinigung nach dem ersten erfolgreichen Import (BAHT).

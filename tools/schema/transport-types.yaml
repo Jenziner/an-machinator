@@ -1,26 +1,33 @@
-version: 2
+version: 3
 hinweis: Aus echten ActaNova-Exporten (4.8.10323 Neon) abgeleitet. Label und Pfad ergeben zusammen die zweizeilige Kopfzeile (Label, Zeilenumbruch, Pfad).
-kanal:
-  id: ae202203-3907-4f16-9a7e-d71da5ad8e91
-  bezeichner: BaseClassificationTypeTransportChannel
-  kurzname: BaseClassificationType
-  app_version: BS4.2
-  app_title: BS4.2
-  export_user: BRASSON
-  kultur: de-CH
-  include: {IncludeProcessTemplateAssignments: 1, IncludeFileCaseTypeAssignments: 1, IncludeCaseFileTypeAssignments: 0}
+fix: {app_version: BS4.2, app_title: BS4.2, export_user: BRASSON, kultur: de-CH}
+kanaele:
+  classification:
+    id: ae202203-3907-4f16-9a7e-d71da5ad8e91
+    bezeichner: BaseClassificationTypeTransportChannel
+    kurzname: BaseClassificationType
+    include: {IncludeProcessTemplateAssignments: 1, IncludeFileCaseTypeAssignments: 1, IncludeCaseFileTypeAssignments: 0}
+  subjectarea:
+    id: a4181fde-d3a1-4ce0-b879-f169f87cf6aa
+    bezeichner: SubjectAreaTransportChannel
+    kurzname: SubjectArea
+    include: {SubSubjectAreasTransportMode: 1, BaseDataTransportMode: false, ApplicationContextTransportMode: false, ContentTemplateUsageTransportMode: 0, ProcessTemplateUsageTransportMode: 0, SpecialdataUsageTransportMode: 0, SpecialdataTabConfigurationTransportMode: 0, KeyWordsTransportMode: 0, FileTypeClassLinksMode: 1, IncomingTypeClassLinksMode: 1, FileCaseTypeLinksMode: 0, CaseFileTypeLinksMode: 0}
 phasen:
 - objekte
 - zuordnungen
+- aktivierung
 reihenfolge:
 - FileTypeClassificationType
 - FileCaseTypeClassificationType
 - FileTypeClassificationTypeFileCaseTypeLink
 - FileHandlingObjectClassificationTypeProcessTemplateLink
+- SubjectAreaFileTypeLink
 referenz_nur:
   Template: e3d340ac-7e33-4b9e-bd16-9fbac4d9b9cb
+  SubjectArea: a2c1a347-4b37-40f0-a4b8-775dfa8850bb
 aliases:
   FileTypeClassificationType:
+    kanal: classification
     phase: objekte
     kurzname: Dossiertyp
     object_type_id: 787fa07e-1935-4753-9ebf-65d7c5a095da
@@ -43,6 +50,7 @@ aliases:
     - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
     - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
   FileCaseTypeClassificationType:
+    kanal: classification
     phase: objekte
     kurzname: Geschaeftsart
     object_type_id: 9880e7a1-d0a2-4de4-858e-e68f39dd0dd6
@@ -63,6 +71,7 @@ aliases:
     - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
     - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
   FileTypeClassificationTypeFileCaseTypeLink:
+    kanal: classification
     phase: zuordnungen
     kurzname: Geschaeftsartzuordnung
     object_type_id: 6d105af6-b1cf-4d93-ae33-6449f8481fc9
@@ -73,6 +82,7 @@ aliases:
     - {key: file_case_type, label: Geschäftsart, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.FileCaseType}
     - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.IsInitialValue}
   FileHandlingObjectClassificationTypeProcessTemplateLink:
+    kanal: classification
     phase: zuordnungen
     kurzname: Prozessvorlagenzuordnung
     object_type_id: 56be2d8a-06a4-45be-902d-259133b44ef6
@@ -82,3 +92,16 @@ aliases:
     - {key: classification_type, label: ClassificationType, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.ClassificationType}
     - {key: process_template, label: Prozessvorlage, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.ProcessTemplate}
     - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.IsInitialValue}
+  SubjectAreaFileTypeLink:
+    kanal: subjectarea
+    phase: aktivierung
+    kurzname: Aktivierung
+    object_type_id: 4543065e-5897-4b12-929d-cd4e207d5468
+    sheet: Dossiertypzuordnung
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: file_type, label: Dossiertyp, path: ActaNova.Domain.SubjectAreaFileTypeLink.FileType}
+    - {key: available_for, label: AvailableFor, path: ActaNova.Domain.SubjectAreaFileTypeLink.AvailableFor, default: File}
+    - {key: parent_file_type, label: Typ des übergeordneten Dossiers, path: ActaNova.Domain.SubjectAreaFileTypeLink.ParentFileType}
+    - {key: subject_area, label: Zugeordnet zu, path: ActaNova.Domain.SubjectAreaFileTypeLink.SubjectArea}
+    - {key: is_initial, label: Initialwert, path: Rubicon.Domain.Favorites.DefineInitialValueMixin.IsDefinedAsInitialValue}

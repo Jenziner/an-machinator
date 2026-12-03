@@ -1,5 +1,17 @@
-version: 1
+version: 2
 hinweis: Aus echten ActaNova-Exporten (4.8.10323 Neon) abgeleitet. Label und Pfad ergeben zusammen die zweizeilige Kopfzeile (Label, Zeilenumbruch, Pfad).
+kanal:
+  id: ae202203-3907-4f16-9a7e-d71da5ad8e91
+  bezeichner: BaseClassificationTypeTransportChannel
+  kurzname: BaseClassificationType
+  app_version: BS4.2
+  app_title: BS4.2
+  export_user: BRASSON
+  kultur: de-CH
+  include: {IncludeProcessTemplateAssignments: 1, IncludeFileCaseTypeAssignments: 1, IncludeCaseFileTypeAssignments: 0}
+phasen:
+- objekte
+- zuordnungen
 reihenfolge:
 - FileTypeClassificationType
 - FileCaseTypeClassificationType
@@ -9,6 +21,8 @@ referenz_nur:
   Template: e3d340ac-7e33-4b9e-bd16-9fbac4d9b9cb
 aliases:
   FileTypeClassificationType:
+    phase: objekte
+    kurzname: Dossiertyp
     object_type_id: 787fa07e-1935-4753-9ebf-65d7c5a095da
     sheet: Dossiertyp
     columns:
@@ -29,6 +43,8 @@ aliases:
     - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
     - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
   FileCaseTypeClassificationType:
+    phase: objekte
+    kurzname: Geschaeftsart
     object_type_id: 9880e7a1-d0a2-4de4-858e-e68f39dd0dd6
     sheet: Geschäftsart
     columns:
@@ -47,6 +63,8 @@ aliases:
     - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
     - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
   FileTypeClassificationTypeFileCaseTypeLink:
+    phase: zuordnungen
+    kurzname: Geschaeftsartzuordnung
     object_type_id: 6d105af6-b1cf-4d93-ae33-6449f8481fc9
     sheet: Geschäftsartzuordnung für Dossi
     columns:
@@ -55,6 +73,8 @@ aliases:
     - {key: file_case_type, label: Geschäftsart, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.FileCaseType}
     - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.IsInitialValue}
   FileHandlingObjectClassificationTypeProcessTemplateLink:
+    phase: zuordnungen
+    kurzname: Prozessvorlagenzuordnung
     object_type_id: 56be2d8a-06a4-45be-902d-259133b44ef6
     sheet: Prozessvorlagen
     columns:

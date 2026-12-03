@@ -10,7 +10,7 @@
 | Gesprächspartner (Rolle) | [Name/Rolle] |
 | Niveau | Profi / Fachexperte / Neuling |
 | Sprache | [Deutsch] |
-| and-Version | [z. B. v2.0.0] |
+| and-Version | [z. B. v2.1.0] |
 | ans-Version | [aus spec/kontext.yaml] |
 
 ## Slices
@@ -18,6 +18,12 @@
 | Slice | Inhalt (Typen) | Erzeugt am | Dateien | Import-Test | Ergebnis |
 |---|---|---|---|---|---|
 | 1 | [DT-001, GA-001, ...] | | [01_..., 02_...] | offen | |
+
+## Aktivierung
+
+| Ordnungsposition | Datei | Importiert durch | Datum | Ergebnis |
+|---|---|---|---|---|
+| [OP-001, Ziel-ID] | [NN_Aktivierung.xlsx] | [Administrator] | | offen |
 
 ## Rückmeldungen an ans
 

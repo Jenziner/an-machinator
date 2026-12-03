@@ -3,7 +3,8 @@
 # Aufruf: python3 tools/build_transport.py <projekt-root> <ausgabeordner>      Beispiel: python3 tools/build_transport.py . code
 # Benoetigt: pyyaml, openpyxl. Liest spec/kontext.yaml und spec/typen.yaml.
 # Phase 1 (objekte): Objekte ohne Verweise. Phase 2 (zuordnungen): Dateien, die nur noch referenzieren.
-# Dateinamen: NN_Name.xlsx, NN fortlaufend pro Lauf. Fixwerte (Kanal, App, Benutzer, Kultur) stehen im Schema.
+# Phase 3 (aktivierung): Zuordnung der Dossiertypen zur Ordnungsposition; vom Administrator zu importieren.
+# Dateinamen: NN_Name.xlsx, NN fortlaufend pro Lauf. Fixwerte (Kanaele, App, Benutzer, Kultur) stehen im Schema.
 import json, pathlib, re, sys, datetime
 import yaml
 import openpyxl
@@ -11,10 +12,10 @@ from openpyxl.styles import Font
 
 HERE = pathlib.Path(__file__).resolve().parent
 SCHEMA = yaml.safe_load((HERE / 'schema' / 'transport-types.yaml').read_text(encoding='utf-8'))
-KANAL = SCHEMA['kanal']
-FT, FC, LK, PT = SCHEMA['reihenfolge']
+FIX = SCHEMA['fix']
+FT, FC, LK, PT, SL = SCHEMA['reihenfolge']
 SEG = re.compile(r'^[A-Za-z0-9]+$')
-REFKEYS = ('file_type', 'file_case_type', 'classification_type', 'process_template')
+REFKEYS = ('file_type', 'file_case_type', 'classification_type', 'process_template', 'subject_area')
 errors, warnings = [], []
 
 
@@ -38,8 +39,9 @@ def tid(pre, typ):
 def compute_rows(ctx, spec):
     pre = prefix(ctx)
     dts, gas, pvs = spec.get('dossiertypen') or [], spec.get('geschaeftsarten') or [], spec.get('prozessvorlagen') or []
+    ops = spec.get('ordnungspositionen') or []
     ids = {}
-    for it in dts + gas + pvs:
+    for it in dts + gas + pvs + ops:
         if it['id'] in ids:
             errors.append('ID doppelt: ' + it['id'])
         ids[it['id']] = it
@@ -50,7 +52,7 @@ def compute_rows(ctx, spec):
             errors.append('Typ-Kuerzel doppelt: ' + str(key))
         seen.add(key)
     tids = {it['id']: tid(pre, it['typ']) for it in dts + gas}
-    rows = {FT: [], FC: [], LK: [], PT: []}
+    rows = {FT: [], FC: [], LK: [], PT: [], SL: []}
 
     def names(it):
         n = it.get('bezeichnung') or {}
@@ -87,18 +89,42 @@ def compute_rows(ctx, spec):
                              'classification_type': tids[it['id']] + ':' + alias,
                              'process_template': ids[p['ref']]['ziel_id'] + ':Template',
                              'is_initial': bool(p.get('initialwert', i == 0))})
+    used = set()
+    for op in ops:
+        if not op.get('ziel_id') or not SEG.match(str(op.get('kuerzel', ''))):
+            errors.append(op['id'] + ': ziel_id und kuerzel (nur Buchstaben und Ziffern) sind Pflicht')
+            continue
+        lst = op.get('dossiertypen') or []
+        if sum(1 for d in lst if d.get('initialwert')) > 1:
+            errors.append(op['id'] + ': mehr als ein Initialwert')
+        if len(lst) > 1 and not any(d.get('initialwert') for d in lst):
+            warnings.append(op['id'] + ': mehrere Dossiertypen, aber kein Initialwert festgelegt')
+        for d in lst:
+            if d['ref'] not in tids or not d['ref'].startswith('DT'):
+                errors.append(op['id'] + ': unbekannter Dossiertyp ' + d['ref']); continue
+            used.add(d['ref'])
+            ini = d['initialwert'] if 'initialwert' in d else (len(lst) == 1)
+            rows[SL].append({'transport_id': tid(pre, op['kuerzel'] + '-' + ids[d['ref']]['typ']),
+                             'file_type': tids[d['ref']] + ':' + FT,
+                             'subject_area': op['ziel_id'] + ':SubjectArea',
+                             'is_initial': bool(ini)})
+    if ops:
+        for it in dts:
+            if it['id'] not in used:
+                warnings.append(it['id'] + ': keiner Ordnungsposition zugeordnet (GeKonf nicht benutzbar)')
     return rows
 
 
-def write_file(path, name, aliases, rows):
+def write_file(path, name, kanal, aliases, rows):
+    kn = SCHEMA['kanaele'][kanal]
     wb = openpyxl.Workbook(); inh = wb.active; inh.title = 'Inhalt'
     now = datetime.datetime.now().astimezone()
-    props = dict(AppVersion=KANAL['app_version'], AppTitle=KANAL['app_title'], **KANAL['include'])
+    props = dict(AppVersion=FIX['app_version'], AppTitle=FIX['app_title'], **kn['include'])
     props.update({'Name': name, 'ExportDateTime': now.isoformat(timespec='microseconds'),
-                  'ExportingUserDisplayName': KANAL['export_user'], 'CultureString': KANAL['kultur']})
+                  'ExportingUserDisplayName': FIX['export_user'], 'CultureString': FIX['kultur']})
     bold = Font(bold=True)
     inh['A1'] = 'Transportkanal'; inh.merge_cells('A1:B1')
-    for r, (a, b) in enumerate([('ID', KANAL['id']), ('Technischer Bezeichner des Transportkanals', KANAL['bezeichner']),
+    for r, (a, b) in enumerate([('ID', kn['id']), ('Technischer Bezeichner des Transportkanals', kn['bezeichner']),
                                 ('Transportkanal-Eigenschaften', json.dumps(props, ensure_ascii=False, separators=(',', ':')))], start=2):
         inh.cell(r, 1, a); inh.cell(r, 2, b)
     inh['A7'] = 'Arbeitsblatt-Zuordnungen'; inh.merge_cells('A7:C7')
@@ -148,15 +174,16 @@ def build(root, outdir):
         al = [a for a in SCHEMA['reihenfolge'] if SCHEMA['aliases'][a]['phase'] == phase and rows[a]]
         if not al:
             continue
+        kanal = SCHEMA['aliases'][al[0]]['kanal']
         if len(al) == 1:
             base = SCHEMA['aliases'][al[0]]['kurzname']
         else:
-            base = KANAL['kurzname'] if phase == 'objekte' else 'Zuordnungen'
-        plan.append((base, al))
+            base = SCHEMA['kanaele'][kanal]['kurzname'] if phase == 'objekte' else 'Zuordnungen'
+        plan.append((base, kanal, al))
     files = []
-    for n, (base, al) in enumerate(plan, 1):
+    for n, (base, kanal, al) in enumerate(plan, 1):
         name = '%02d_%s' % (n, base)
-        write_file(outdir / (name + '.xlsx'), name, al, rows)
+        write_file(outdir / (name + '.xlsx'), name, kanal, al, rows)
         files.append(name + '.xlsx')
     return files
 

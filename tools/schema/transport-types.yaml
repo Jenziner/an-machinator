@@ -1,6 +1,34 @@
-version: 3
-hinweis: Aus echten ActaNova-Exporten (4.8.10323 Neon) abgeleitet. Label und Pfad ergeben zusammen die zweizeilige Kopfzeile (Label, Zeilenumbruch, Pfad).
+version: 4
+hinweis: Aus echten ActaNova-Exporten (4.8.10323 Neon) abgeleitet. Label und Pfad ergeben zusammen die zweizeilige Kopfzeile (Label, Zeilenumbruch, Pfad). Spaltengruppen werden vom Generator an der Stelle von @gruppe eingefügt.
 fix: {app_version: BS4.2, app_title: BS4.2, export_user: BRASSON, kultur: de-CH}
+praefixe:
+  A: ActaNova.Domain.Classifications.BaseClassificationType.
+  B: ActaNova.Domain.OrganizationalStructureInheritablePropertiesMixinBase.
+  C: Rubicon.Workflow.Domain.ActivityBase.
+  D: Rubicon.Workflow.Domain.SequentialActivity.
+  E: Rubicon.Domain.MultilingualProperties.MultilingualGroupMixin.
+  F: Rubicon.Workflow.Domain.WorkStep.
+  G: Rubicon.Workflow.Domain.Activity.
+  H: Rubicon.Workflow.Domain.TemplateBase.
+  I: Rubicon.Workflow.Domain.ActivityCommand.
+  J: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.
+  K: ActaNova.Domain.SubjectAreaFileTypeLink.
+  L: Rubicon.Workflow.Domain.ProcessActivity.
+  M: Rubicon.Workflow.Domain.UserChoiceActivity.
+  N: Rubicon.Workflow.Domain.BaseBranchInfo.
+  O: Rubicon.Workflow.SecurityManager.Domain.SecurityManagerRecipient.
+  P: Rubicon.Workflow.Domain.NonCompositeActivity.
+  Q: Rubicon.Domain.Favorites.DefineInitialValueMixin.
+  R: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.
+  S: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.
+  T: Rubicon.Domain.TenantBoundOrganizationalStructure.TenantGroupAwareGroupMixin.
+  U: ActaNova.Domain.Workflow.ActaNovaNonCompositeActivityMixin.
+  V: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.
+  W: Remotion.SecurityManager.Domain.OrganizationalStructure.Group.
+  X: Rubicon.Gever.Bund.Domain.DisposeConfirmation.DisposeConfirmationGroupMixin.
+  Y: ActaNova.Domain.Workflow.CommandActivity.
+  Z: Rubicon.Workflow.Domain.BranchInfo.
+vorlage_praefix: 'PV '
 kanaele:
   classification:
     id: ae202203-3907-4f16-9a7e-d71da5ad8e91
@@ -12,19 +40,118 @@ kanaele:
     bezeichner: SubjectAreaTransportChannel
     kurzname: SubjectArea
     include: {SubSubjectAreasTransportMode: 1, BaseDataTransportMode: false, ApplicationContextTransportMode: false, ContentTemplateUsageTransportMode: 0, ProcessTemplateUsageTransportMode: 0, SpecialdataUsageTransportMode: 0, SpecialdataTabConfigurationTransportMode: 0, KeyWordsTransportMode: 0, FileTypeClassLinksMode: 1, IncomingTypeClassLinksMode: 1, FileCaseTypeLinksMode: 0, CaseFileTypeLinksMode: 0}
+  group:
+    id: 3ba4301b-8084-48c6-9f4a-3f8d1c4ea8b5
+    bezeichner: GroupTransportChannel
+    kurzname: Group
+    include: {IncludeSubGroups: 0, IncludeRoles: 0}
+  workflow:
+    id: f440f947-b372-4abb-941d-b28fee38d71d
+    bezeichner: WorkflowTemplateTransportChannel
+    kurzname: WorkflowTemplate
+    include: {IncludeSubjectAreaAssignments: 0, IncludeClassificationTypeProcessTemplateAssignments: 0}
 phasen:
+- gruppen
 - objekte
+- prozess
 - zuordnungen
 - aktivierung
 reihenfolge:
+- Group
 - FileTypeClassificationType
 - FileCaseTypeClassificationType
+- Template
+- ProcessActivity
+- SequentialActivity
+- Activity
+- NotificationActivity
+- CommandActivity
+- ParallelActivity
+- UserChoiceActivity
+- BranchInfo
+- OptionInfo
+- BaseBranchInfoCondition
+- SecurityManagerRecipient
+- WorkStep
+- ActivityCommand
 - FileTypeClassificationTypeFileCaseTypeLink
 - FileHandlingObjectClassificationTypeProcessTemplateLink
 - SubjectAreaFileTypeLink
 referenz_nur:
-  Template: e3d340ac-7e33-4b9e-bd16-9fbac4d9b9cb
   SubjectArea: a2c1a347-4b37-40f0-a4b8-775dfa8850bb
+  StandardWorkStepSetClassificationType: a6d7bd01-a8e2-4880-8e5a-0eeee121f3b8
+  ActivityCommandClassificationType: 15372c52-0012-46dd-9870-e74802b722b0
+  TenantGroup: 0b4f2d10-7458-4e37-94dd-2dcb9936766f
+  TenantPosition: ae84e8d6-f414-4051-b901-92174357add2
+  TypeReference: 4c21b551-b2c6-43c8-a2eb-7dbbf8953891
+spaltengruppen:
+  mixin:
+  - {key: edit_rights, label: In Instanz bearbeitbar, path: G|InstanceEditRights}
+  - {key: recipient, label: Empfänger, path: G|Recipient}
+  - {key: resolve_mode, label: Verteiler auflösen als, path: G|RecipientSetResolveMode}
+  - {key: keep_in_group, label: Bei Aktivitätsbeginn im Gruppen-AV behalten, path: G|KeepInGroupWorkList}
+  - {key: attention, label: Arbeitshinweis, path: G|AttentionRemark}
+  - {key: notification_email, label: E-Mail-Benachrichtigung, path: G|NotificationEmail}
+  - {key: activity_type, label: Aktivitätstyp, path: ActaNova.Domain.Workflow.ActaNovaActivityMixin.ActivityType}
+  noncomposite:
+  - {key: duration_days, label: Durchlaufzeit (Arbeitstage), path: P|RequiredDurationDays}
+  - {key: margin_percent, label: Durchlaufzeit Puffer (%), path: P|RequiredDurationMarginPercent}
+  - {key: active_max_days, label: Maximale AV-Verweildauer (Arbeitstage), path: P|ActiveDurationMaxDays}
+  - {key: deadline_mode, label: Terminberechnungsmodus, path: U|FixedDeadlineCalculationMode}
+  - {key: deadline_param, label: Terminberechnungsparameter, path: U|FixedDeadlineCalculationParameter}
+  base:
+  - {key: name_de, label: 'Name:de', path: 'C|Name:de'}
+  - {key: name_en, label: 'Name:en', path: 'C|Name:en'}
+  - {key: name_fr, label: 'Name:fr', path: 'C|Name:fr'}
+  - {key: name_it, label: 'Name:it', path: 'C|Name:it'}
+  - {key: suspend, label: Wiedervorlegen nach, path: C|SuspendForSeconds}
+  - {key: sequence, label: SequenceNumber, path: C|SequenceNumber}
+  - {key: ro, label: Schreibgeschützt in Prozessinstanz, path: C|InstanceReadOnly}
+  - {key: escalation, label: Eskalation bei Überschreitung von "Zu erledigen bis", path: C|EscalationTemplateActiveDeadlineOverdue}
+  - {key: parent, label: ParentActivity, path: C|ParentActivity}
+  - {key: work_item_type, label: Aktivitätsobjekttyp, path: C|WorkItemType}
+  - {key: requires_active, label: Benötigt aktives Aktivitätsobjekt, path: C|RequiresActiveWorkItem}
+  - {key: work_step_set, label: Arbeitsschrittliste, path: ActaNova.Domain.Workflow.ActaNovaActivityBaseMixin.WorkStepSet}
+  sequential:
+  - {key: skip, label: 'Überspringen, falls', path: D|SkipCondition}
+  - {key: repeat, label: 'Wiederholen, falls', path: D|RepeatCondition}
+  - {key: wi_active, label: Aktivitätsobjekt-Aktiv-Bedingung, path: D|WorkItemActiveCondition}
+  - {key: previous, label: PreviousInstance, path: D|PreviousInstance}
+  - {key: repetition, label: RepetitionNumber, path: D|RepetitionNumber}
+  - {key: expected_loops, label: Erwartete Durchläufe, path: D|ExpectedLoopCount}
+aktivitaetsobjekte:
+  dossier: TypeReference|d6a096bb-afa6-494b-9ee8-04f2108f0446|System.Guid:TypeReference
+  geschaeftsvorfall: TypeReference|d5a0b787-6ceb-4f22-899f-57d35636d595|System.Guid:TypeReference
+  eingang: TypeReference|4ca8423d-ae49-4558-8a9e-1af6c5124279|System.Guid:TypeReference
+arbeitsschrittlisten:
+  Keine: '!StandardWorkStepSetClassificationType!NoWorkStepsSet'
+  Weiterleiten: '#StandardWorkStepSetClassificationType#ErledigenVorschreibenWeiterleiten#GEV'
+  WeiterleitenZurueckweisen: '#StandardWorkStepSetClassificationType#ErledigenVorschreibenWeiterleitenZurückweisen#GEV'
+dynamische_empfaenger:
+  Federfuehrung: 43b07445-67a7-4c1b-9f51-f91da288add9
+  FederfuehrungMitGruppenbeteiligung: bdb15dcd-1c1c-4e7c-8ffa-4654c3c3f9f1
+  FederfuehrungOhneGruppenbeteiligung: 3639e0c9-14a3-4021-9d95-c5ea60d296b6
+  ProzesseigentuemerMitGruppe: ad319f3a-c5f8-4f3c-a737-63eec86ddf12
+  ProzesseigentuemerOhneGruppe: b1ad934c-7efb-4b82-aa20-5bfc555cdad8
+  StelleInGruppeDesProzesseigentuemers: 96a9a6a3-91e3-46f6-8da6-3d85173c2a98
+  StelleInUebergeordneterGruppeDesProzesseigentuemers: ca278b77-7de4-42f5-afa9-3d1e802dfa72
+  ZustaendigeRegistratur: fff9f05c-55c8-4778-ae13-e9782f684b86
+  UebergeordneteGruppeDerFederfuehrung: 402b1d27-2c02-41a5-bf37-77ba2a74ae1a
+stellen: {Administrator (Mandant): ECE0DA4C-2C6F-4F99-9CA1-EE75F0E5B2C5, Adressadministrator: 40548876-3348-423E-ACF9-68D56F44E84B, Aussonderungs-Service: '!Position!DisposeService', Aussonderungsverantwortlicher: 17B25B96-E893-4FB1-8032-25057090377F, Benutzerrollenadministrator: CACAE66B-586B-47A1-B31C-19712AE72BC5, Expertensuchenadministrator: E9818B6D-D62F-4656-8ECF-B468DAF19FB0, Exportadministrator: '!Position!ExportAdministrator', Fachdatenadministrator: 85439963-F7B3-490B-8EDA-32AC05699E83, FDO-Sachbearbeiter: '!Position!FDOSB', Leiter: 21036A54-93CC-4F6F-8225-9821DC5FAD7C, Ordnungssystemadministrator: F7D370B7-1809-4C72-A93B-78798B53393E, OS-Basisdaten-Admin: 2E723AB5-371E-4A6F-8322-5DD023FF4628, Protokolladministrator: 7A9A80C1-9069-488A-B4AB-5FFC6038B604, Prozessadministrator: C4083F56-150F-4178-8FF7-565603F467BC, Registrator: D2773DA8-19A2-41CE-A880-A26E13EDF533, Sachbearbeiter: 39807020-6C8D-46A9-81A9-C9A02A8BFCC2, Sekretariat: F4647600-2504-4802-8716-80E2E5B85971, Sicherheitsadministrator: 'SecurityAdministrator:Position', Sicherheitsbeauftragter: '!Position!ISBO', Sicherheitseinstellungsadministrator: '!Position!OssAdministrator', Support: 5403193B-B095-4479-A529-8C4F748432AD, Vorlagenadministrator: 1A84606C-C766-4DD9-B340-31FA236BC421}
+standardaktivitaeten:
+  ZumAbschluss: {typ: aktivitaet, name: {de: Zum Abschluss, en: For closure, fr: À la fin, it: Alla fine}, wss: Keine, keep_in_group: true, requires_active: true, commands: [{form_command: 'd5a0b787-6ceb-4f22-899f-57d35636d595::CloseObject', completes: true, only_when_complete: false, must: false}]}
+  ZumVisum: {typ: aktivitaet, name: {de: Zum Visum, en: For pre-approval, fr: A viser, it: Da vistare}, wss: WeiterleitenZurueckweisen, requires_active: true, steps: [{name: Inhalte visiert, definition_id: 91827b21-8fe0-486f-b204-16ab18365518, completes: false, ignore_concurrent: false, must: false}]}
+  ZumVisumAusgang: {typ: aktivitaet, name: {de: Zum Visum (Ausgang), en: For pre-approval (outgoing item), fr: A viser (Sortie), it: Da vistare (Documento in uscita)}, wss: WeiterleitenZurueckweisen, requires_active: true, commands: [{form_command: 'b6e9fb15-8100-47f8-b207-e397429d2985::ConfirmCommand', completes: true, only_when_complete: false, must: true}]}
+  ZurBearbeitung: {typ: aktivitaet, name: {de: Zur Bearbeitung, en: For editing/processing, fr: Pour traitement, it: Da trattare}, wss: Weiterleiten, requires_active: true}
+  ZurdigitalenSignatur: {typ: aktivitaet, name: {de: Zur digitalen Signatur, en: For digital signature, fr: À la signature numérique, it: Alla firma digitale}, wss: WeiterleitenZurueckweisen, requires_active: true}
+  ZurGenehmigung: {typ: aktivitaet, name: {de: Zur Genehmigung, en: For approval, fr: Pour approbation, it: Per approvazione}, wss: WeiterleitenZurueckweisen, requires_active: true, steps: [{name: Inhalte genehmigt, definition_id: 91827b21-8fe0-486f-b204-16ab18365518, completes: false, ignore_concurrent: false, must: false}]}
+  ZurGenehmigungAusgang: {typ: aktivitaet, name: {de: Zur Genehmigung (Ausgang), en: For approval (outgoing item), fr: Pour approbation (Sortie), it: Per approvazione (Documento in uscita)}, wss: WeiterleitenZurueckweisen, requires_active: true, commands: [{form_command: 'b6e9fb15-8100-47f8-b207-e397429d2985::ApproveCommand', completes: true, only_when_complete: false, must: true}]}
+  ZurInformation: {typ: benachrichtigung, name: {de: Zur Information, en: For information, fr: Pour Information, it: Per Informazioni}, wss: Weiterleiten, run_disconnected: true, requires_active: false}
+  ZurKenntnis: {typ: aktivitaet, name: {de: Zur Kenntnis, en: For your attention, fr: Pour connaissance, it: Per conoscenza}, wss: Weiterleiten, requires_active: true, steps: [{name: Zur Kenntnis genommen, definition_id: 91827b21-8fe0-486f-b204-16ab18365518, completes: false, ignore_concurrent: false, must: true}]}
+  ZurPhysischenUnterschrift: {typ: aktivitaet, name: {de: Zur physischen Unterschrift, en: For physical signature, fr: À la signature physique, it: Alla firma fisica}, wss: WeiterleitenZurueckweisen, requires_active: true}
+  ZurStellungnahmeDokumentBefundliste: {typ: aktivitaet, name: {de: Zur Stellungnahme (Dokument/Befundliste), en: For comments (document/list of findings), fr: Pour prise de position (Document/liste des résultats), it: Per presa di posizione (Documento/Lista risultati)}, wss: Weiterleiten, requires_active: true, steps: [{name: Stellungnahme im Dokument / Befundliste abgegeben, definition_id: 91827b21-8fe0-486f-b204-16ab18365518, completes: false, ignore_concurrent: false, must: true}]}
+  ZurStellungnahme: {typ: aktivitaet, name: {de: Zur Stellungnahme (Kommentar), en: For opinion (comment), fr: Pour prise de position (commenter), it: Per presa di posizione (commentare)}, wss: Weiterleiten, requires_active: true, steps: [{name: Kommentar erfasst, definition_id: 91827b21-8fe0-486f-b204-16ab18365518, completes: false, ignore_concurrent: false, must: true}]}
+  ZurZuteilung: {typ: aktivitaet, name: {de: Zur Zuteilung, en: For allocation, fr: Pour attribution, it: Per riparto}, wss: Weiterleiten, requires_active: true, steps: [{name: Federführung eintragen, definition_id: 91827b21-8fe0-486f-b204-16ab18365518, completes: false, ignore_concurrent: false, must: true}]}
 aliases:
   FileTypeClassificationType:
     kanal: classification
@@ -36,19 +163,19 @@ aliases:
     - {key: transport_id, label: TransportID}
     - {key: include_case_file_type_assignments, label: Geschäftsfalltypzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.FileTypeClassificationType.IncludeSubjectAreaCaseFileTypeAssignments, default: false}
     - {key: include_file_case_type_assignments, label: Geschäftsartzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.BaseFileTypeClassificationType.IncludeSubjectAreaFileCaseTypeAssignments, default: false}
-    - {key: include_process_template_assignments, label: Prozessvorlagenzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.IncludeSubjectAreaProcessTemplateAssignments, default: false}
-    - {key: process_start_required, label: Prozessstart erforderlich, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.ProcessStartRequired}
-    - {key: priority_level, label: Priorisierungsstufe, path: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.PriorityLevel, default: Standard}
-    - {key: is_initial, label: Initialwert, path: Rubicon.Domain.Favorites.DefineInitialValueMixin.IsDefinedAsInitialValue, default: false}
-    - {key: is_active, label: Aktiv, path: ActaNova.Domain.Classifications.BaseClassificationType.IsActive, default: true}
-    - {key: valid_from, label: Gültig von, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidFrom}
-    - {key: valid_to, label: Gültig bis, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidTo}
-    - {key: name_de, label: 'Bezeichnung:de', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:de'}
-    - {key: name_en, label: 'Bezeichnung:en', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:en'}
-    - {key: name_fr, label: 'Bezeichnung:fr', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:fr'}
-    - {key: name_it, label: 'Bezeichnung:it', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:it'}
-    - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
-    - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
+    - {key: include_process_template_assignments, label: Prozessvorlagenzuordnungen der Ordnungsposition inkludieren, path: J|IncludeSubjectAreaProcessTemplateAssignments, default: false}
+    - {key: process_start_required, label: Prozessstart erforderlich, path: J|ProcessStartRequired}
+    - {key: priority_level, label: Priorisierungsstufe, path: V|PriorityLevel, default: Standard}
+    - {key: is_initial, label: Initialwert, path: Q|IsDefinedAsInitialValue, default: false}
+    - {key: is_active, label: Aktiv, path: A|IsActive, default: true}
+    - {key: valid_from, label: Gültig von, path: A|ValidFrom}
+    - {key: valid_to, label: Gültig bis, path: A|ValidTo}
+    - {key: name_de, label: 'Bezeichnung:de', path: 'A|Name:de'}
+    - {key: name_en, label: 'Bezeichnung:en', path: 'A|Name:en'}
+    - {key: name_fr, label: 'Bezeichnung:fr', path: 'A|Name:fr'}
+    - {key: name_it, label: 'Bezeichnung:it', path: 'A|Name:it'}
+    - {key: is_hidden, label: Versteckt, path: A|IsHidden, default: false}
+    - {key: protection, label: Schutz, path: A|Protection, default: None}
   FileCaseTypeClassificationType:
     kanal: classification
     phase: objekte
@@ -57,19 +184,19 @@ aliases:
     sheet: Geschäftsart
     columns:
     - {key: transport_id, label: TransportID}
-    - {key: include_process_template_assignments, label: Prozessvorlagenzuordnungen der Ordnungsposition inkludieren, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.IncludeSubjectAreaProcessTemplateAssignments, default: false}
-    - {key: process_start_required, label: Prozessstart erforderlich, path: ActaNova.Domain.Classifications.BaseFileHandlingObjectClassificationType.ProcessStartRequired}
-    - {key: priority_level, label: Priorisierungsstufe, path: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.PriorityLevel, default: Standard}
-    - {key: is_initial, label: Initialwert, path: Rubicon.Domain.Favorites.DefineInitialValueMixin.IsDefinedAsInitialValue, default: false}
-    - {key: is_active, label: Aktiv, path: ActaNova.Domain.Classifications.BaseClassificationType.IsActive, default: true}
-    - {key: valid_from, label: Gültig von, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidFrom}
-    - {key: valid_to, label: Gültig bis, path: ActaNova.Domain.Classifications.BaseClassificationType.ValidTo}
-    - {key: name_de, label: 'Bezeichnung:de', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:de'}
-    - {key: name_en, label: 'Bezeichnung:en', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:en'}
-    - {key: name_fr, label: 'Bezeichnung:fr', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:fr'}
-    - {key: name_it, label: 'Bezeichnung:it', path: 'ActaNova.Domain.Classifications.BaseClassificationType.Name:it'}
-    - {key: is_hidden, label: Versteckt, path: ActaNova.Domain.Classifications.BaseClassificationType.IsHidden, default: false}
-    - {key: protection, label: Schutz, path: ActaNova.Domain.Classifications.BaseClassificationType.Protection, default: None}
+    - {key: include_process_template_assignments, label: Prozessvorlagenzuordnungen der Ordnungsposition inkludieren, path: J|IncludeSubjectAreaProcessTemplateAssignments, default: false}
+    - {key: process_start_required, label: Prozessstart erforderlich, path: J|ProcessStartRequired}
+    - {key: priority_level, label: Priorisierungsstufe, path: V|PriorityLevel, default: Standard}
+    - {key: is_initial, label: Initialwert, path: Q|IsDefinedAsInitialValue, default: false}
+    - {key: is_active, label: Aktiv, path: A|IsActive, default: true}
+    - {key: valid_from, label: Gültig von, path: A|ValidFrom}
+    - {key: valid_to, label: Gültig bis, path: A|ValidTo}
+    - {key: name_de, label: 'Bezeichnung:de', path: 'A|Name:de'}
+    - {key: name_en, label: 'Bezeichnung:en', path: 'A|Name:en'}
+    - {key: name_fr, label: 'Bezeichnung:fr', path: 'A|Name:fr'}
+    - {key: name_it, label: 'Bezeichnung:it', path: 'A|Name:it'}
+    - {key: is_hidden, label: Versteckt, path: A|IsHidden, default: false}
+    - {key: protection, label: Schutz, path: A|Protection, default: None}
   FileTypeClassificationTypeFileCaseTypeLink:
     kanal: classification
     phase: zuordnungen
@@ -78,9 +205,9 @@ aliases:
     sheet: Geschäftsartzuordnung für Dossi
     columns:
     - {key: transport_id, label: TransportID}
-    - {key: file_type, label: FileType, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.FileType}
-    - {key: file_case_type, label: Geschäftsart, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.FileCaseType}
-    - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileTypeClassificationTypeFileCaseTypeLink.IsInitialValue}
+    - {key: file_type, label: FileType, path: R|FileType}
+    - {key: file_case_type, label: Geschäftsart, path: R|FileCaseType}
+    - {key: is_initial, label: Initialwert, path: R|IsInitialValue}
   FileHandlingObjectClassificationTypeProcessTemplateLink:
     kanal: classification
     phase: zuordnungen
@@ -89,9 +216,9 @@ aliases:
     sheet: Prozessvorlagen
     columns:
     - {key: transport_id, label: TransportID}
-    - {key: classification_type, label: ClassificationType, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.ClassificationType}
-    - {key: process_template, label: Prozessvorlage, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.ProcessTemplate}
-    - {key: is_initial, label: Initialwert, path: ActaNova.Domain.FileHandlingObjectClassificationTypeProcessTemplateLink.IsInitialValue}
+    - {key: classification_type, label: ClassificationType, path: S|ClassificationType}
+    - {key: process_template, label: Prozessvorlage, path: S|ProcessTemplate}
+    - {key: is_initial, label: Initialwert, path: S|IsInitialValue}
   SubjectAreaFileTypeLink:
     kanal: subjectarea
     phase: aktivierung
@@ -100,8 +227,225 @@ aliases:
     sheet: Dossiertypzuordnung
     columns:
     - {key: transport_id, label: TransportID}
-    - {key: file_type, label: Dossiertyp, path: ActaNova.Domain.SubjectAreaFileTypeLink.FileType}
-    - {key: available_for, label: AvailableFor, path: ActaNova.Domain.SubjectAreaFileTypeLink.AvailableFor, default: File}
-    - {key: parent_file_type, label: Typ des übergeordneten Dossiers, path: ActaNova.Domain.SubjectAreaFileTypeLink.ParentFileType}
-    - {key: subject_area, label: Zugeordnet zu, path: ActaNova.Domain.SubjectAreaFileTypeLink.SubjectArea}
-    - {key: is_initial, label: Initialwert, path: Rubicon.Domain.Favorites.DefineInitialValueMixin.IsDefinedAsInitialValue}
+    - {key: file_type, label: Dossiertyp, path: K|FileType}
+    - {key: available_for, label: AvailableFor, path: K|AvailableFor, default: File}
+    - {key: parent_file_type, label: Typ des übergeordneten Dossiers, path: K|ParentFileType}
+    - {key: subject_area, label: Zugeordnet zu, path: K|SubjectArea}
+    - {key: is_initial, label: Initialwert, path: Q|IsDefinedAsInitialValue}
+  Group:
+    kanal: group
+    phase: gruppen
+    kurzname: Gruppe
+    object_type_id: aa1761a4-226c-4ebe-91f0-8fff4974b175
+    sheet: Gruppe (System)
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: parent, label: Übergeordnete Gruppe, path: W|Parent}
+    - {key: group_type, label: Struktureinheit, path: W|GroupType}
+    - {key: street, label: Strasse, path: B|Street, default: '*'}
+    - {key: house_number, label: Hausnummer, path: B|HouseNumber, default: '*'}
+    - {key: door_number, label: Türnummer, path: B|DoorNumber, default: '*'}
+    - {key: zip, label: PLZ, path: B|ZipPostalCode, default: '*'}
+    - {key: po_box, label: Postfach, path: B|PostOfficeBox, default: '*'}
+    - {key: address1, label: Zusatzzeile 1, path: B|Address1, default: '*'}
+    - {key: address2, label: Zusatzzeile 2, path: B|Address2, default: '*'}
+    - {key: city, label: Ort, path: B|City, default: '*'}
+    - {key: country, label: Land, path: B|Country, default: '*'}
+    - {key: state, label: Kanton/Bundesland, path: B|StateOrProvince, default: '*'}
+    - {key: fax, label: Faxnummer, path: B|FaxNumber, default: '*'}
+    - {key: phone, label: Telefonnummer, path: B|PhoneNumber, default: '*'}
+    - {key: email, label: E-Mail-Adresse, path: B|EMailAddress, default: '*'}
+    - {key: website, label: Website, path: B|WebsiteAddress, default: '*'}
+    - {key: post_address, label: Postadresse, path: Rubicon.Gever.Bund.Domain.Mixins.GeverGroupMixin.PostAddress, default: '*'}
+    - {key: registration_service, label: Zuständige Registratur, path: Rubicon.Gever.Bund.Domain.Mixins.GroupGeverResponsibleRegistrationServiceMixin.ResponsibleRegistrationServiceGroup}
+    - {key: dispose2, label: Gruppe für Aussonderungsfreigabe 2, path: X|IsDisposeConfirmationSecondApprovalGroup}
+    - {key: dispose2_cross, label: Gruppe für Aussonderungsfreigabe 2 mandantenübergreifend, path: X|IsDisposeConfirmationSecondApprovalGroupCrossTenant}
+    - {key: notifications, label: Aktivitätsbenachrichtigungen, path: Rubicon.Workflow.SecurityManager.Domain.GroupMixin.ReceiveNotificationEmails, default: Standard}
+    - {key: is_active, label: Aktiv, path: T|IsActive, default: true}
+    - {key: valid_from, label: Gültig von, path: T|ValidFrom}
+    - {key: valid_to, label: Gültig bis, path: T|ValidTo}
+    - {key: name_de, label: 'Name:de', path: 'E|MultilingualName:de'}
+    - {key: name_en, label: 'Name:en', path: 'E|MultilingualName:en'}
+    - {key: name_fr, label: 'Name:fr', path: 'E|MultilingualName:fr'}
+    - {key: name_it, label: 'Name:it', path: 'E|MultilingualName:it'}
+    - {key: short_de, label: 'Kurzbezeichnung:de', path: 'E|MultilingualShortName:de'}
+    - {key: short_en, label: 'Kurzbezeichnung:en', path: 'E|MultilingualShortName:en'}
+    - {key: short_fr, label: 'Kurzbezeichnung:fr', path: 'E|MultilingualShortName:fr'}
+    - {key: short_it, label: 'Kurzbezeichnung:it', path: 'E|MultilingualShortName:it'}
+    - {key: search_across, label: Verfahrensbereichsübergreifende Suche erlauben, path: ActaNova.Domain.ActaNovaSearchAcrossMixin.AllowApplicationContextAcrossSearch, default: false}
+  Template:
+    kanal: workflow
+    phase: prozess
+    kurzname: Vorlage
+    object_type_id: e3d340ac-7e33-4b9e-bd16-9fbac4d9b9cb
+    sheet: Vorlage
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: ignore_subject_area, label: ExportIgnoreSubjectAreaTemplates, path: ActaNova.Domain.ProcessTemplateMixin.ExportIgnoreSubjectAreaTemplates}
+    - {key: name_de, label: 'Name:de', path: 'H|Name:de'}
+    - {key: name_en, label: 'Name:en', path: 'H|Name:en'}
+    - {key: name_fr, label: 'Name:fr', path: 'H|Name:fr'}
+    - {key: name_it, label: 'Name:it', path: 'H|Name:it'}
+    - {key: activity, label: Activity, path: H|Activity}
+  ProcessActivity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Prozess
+    object_type_id: 7ac266e4-36bf-48a7-86d2-553ae2aa135d
+    sheet: Prozess
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: last_activity_mode, label: Letzte Aktivität, path: L|LastActivityMode}
+    - {key: process_tag, label: Prozessmarkierung, path: L|ProcessTag}
+    - {key: usage, label: Verwendung, path: L|Usage}
+    - {key: esc_margin, label: Eskalation bei Pufferüberschreitung, path: L|EscalationTemplateMarginExceeded}
+    - {key: process_owner, label: Prozesseigentümer, path: Rubicon.Workflow.SecurityManager.Domain.ProcessActivityMixin.ProcessOwner}
+    - '@sequential'
+    - '@base'
+    - {key: next_instance, label: NextInstance, path: D|NextInstance}
+  SequentialActivity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Sequenz
+    object_type_id: 47a5944f-7292-48ff-ac17-84eecd2021ca
+    sheet: Platzhalter für sequentielle Ak
+    columns:
+    - {key: transport_id, label: TransportID}
+    - '@sequential'
+    - '@base'
+    - {key: next_instance, label: NextInstance, path: D|NextInstance}
+  Activity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Aktivitaet
+    object_type_id: dedf2058-bf28-46eb-aebd-9a5179ccda0a
+    sheet: Aktivität
+    columns:
+    - {key: transport_id, label: TransportID}
+    - '@mixin'
+    - '@noncomposite'
+    - '@base'
+  NotificationActivity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Benachrichtigung
+    object_type_id: 5a181a4a-0eed-4e08-9838-f0b6526a5a9c
+    sheet: Benachrichtigungsaktivität
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: run_disconnected, label: Getrennt parallel ausführen, path: Rubicon.Workflow.Domain.NotificationActivity.RunAsParallelDisconnected}
+    - '@mixin'
+    - '@noncomposite'
+    - '@base'
+  CommandActivity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Befehl
+    object_type_id: f48d721d-8f9c-49c7-96db-ff3453a6ff44
+    sheet: Befehlsaktivität
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: command, label: Befehl, path: Y|Command}
+    - {key: parameter, label: Parameter, path: Y|Parameter}
+    - {key: autocomplete, label: Aktivität sofort erledigen, path: Rubicon.Workflow.Domain.BackgroundActivity.AutoComplete}
+    - '@noncomposite'
+    - '@base'
+  ParallelActivity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Parallel
+    object_type_id: af18fbfa-a0c1-4d63-9448-eeba89e17309
+    sheet: Platzhalter für parallele Aktiv
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: completion_mode, label: Erledigungsmodus, path: Rubicon.Workflow.Domain.ParallelActivity.CompletionMode}
+    - '@base'
+  UserChoiceActivity:
+    kanal: workflow
+    phase: prozess
+    kurzname: Auswahl
+    object_type_id: 2c674e25-7b6d-4a2a-868b-80d12c2efe8b
+    sheet: Platzhalter für Aktivitäten nac
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: selected, label: Auswahl, path: M|SelectedOptionName}
+    - {key: title, label: Auswahltitel, path: M|ChoiceTitle}
+    - {key: question, label: Fragetext, path: M|QuestionText}
+    - {key: flow_var, label: Name der Auswahlvariable, path: M|FlowVariableName}
+    - '@base'
+  BranchInfo:
+    kanal: workflow
+    phase: prozess
+    kurzname: Zweig
+    object_type_id: 224f9328-0fd2-4732-8d14-7c64d328d5be
+    sheet: Zweiginformation
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: parallel, label: ParallelActivity, path: Z|ParallelActivity}
+    - {key: end_process, label: Zweigende, path: Z|EndProcess}
+    - {key: sequence, label: SequenceNumber, path: N|SequenceNumber}
+    - {key: condition, label: Condition, path: N|Condition}
+  OptionInfo:
+    kanal: workflow
+    phase: prozess
+    kurzname: Option
+    object_type_id: 8241c475-5635-4244-8440-2bd6fa2d9860
+    sheet: Optionsinformation
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: option_name, label: Name, path: Rubicon.Workflow.Domain.OptionInfo.OptionName}
+    - {key: user_choice, label: UserChoiceActivity, path: Rubicon.Workflow.Domain.OptionInfo.UserChoiceActivity}
+    - {key: sequence, label: SequenceNumber, path: N|SequenceNumber}
+    - {key: condition, label: Condition, path: N|Condition}
+  BaseBranchInfoCondition:
+    kanal: workflow
+    phase: prozess
+    kurzname: Bedingung
+    object_type_id: bb818571-c0b7-4814-9d42-6be31b3b22a0
+    sheet: Bedingung für Zweig
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: name, label: Anzeigen als, path: Rubicon.Workflow.Domain.Condition.Name}
+    - {key: expression, label: Ausdruck, path: Rubicon.Workflow.Domain.Condition.Expression}
+    - {key: base_branch_info, label: BaseBranchInfo, path: Rubicon.Workflow.Domain.BaseBranchInfoCondition.BaseBranchInfo}
+  SecurityManagerRecipient:
+    kanal: workflow
+    phase: prozess
+    kurzname: Empfaenger
+    object_type_id: fd1fad90-a5a5-4ee4-95c8-7feb58343756
+    sheet: Empfänger
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: user, label: Benutzer, path: O|User}
+    - {key: position, label: Stelle, path: O|Position}
+    - {key: group, label: Gruppe, path: O|Group}
+    - {key: recipient_set, label: Verteiler, path: O|RecipientSet}
+    - {key: dynamic, label: DynamicRecipientIdentifier, path: Rubicon.Workflow.Domain.Recipient.DynamicRecipientIdentifier}
+  WorkStep:
+    kanal: workflow
+    phase: prozess
+    kurzname: Arbeitsschritt
+    object_type_id: 6104995f-3b30-411c-94ec-e60e637f92e6
+    sheet: Manueller Arbeitsschritt
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: name, label: Name, path: F|Name}
+    - {key: sequence, label: SequenceNumber, path: F|SequenceNumber}
+    - {key: activity, label: Activity, path: F|Activity}
+    - {key: definition_id, label: WorkStepDefinitionIdentifier, path: F|WorkStepDefinitionIdentifier}
+    - {key: completes, label: CompletesActivity, path: F|CompletesActivity}
+    - {key: ignore_concurrent, label: IgnoreConcurrentUpdates, path: F|IgnoreConcurrentUpdates}
+    - {key: must, label: Verpflichtend, path: F|MustBeExecuted}
+  ActivityCommand:
+    kanal: workflow
+    phase: prozess
+    kurzname: Menueaktion
+    object_type_id: ce892096-1a16-4e83-9d7e-10b90d61f660
+    sheet: Menüaktion
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: activity, label: Aktivität, path: I|Activity}
+    - {key: form_command, label: Formularbefehl-ID, path: I|FormCommandWrapperIdentifier}
+    - {key: completes, label: Erledigt Aktivität, path: I|CompletesActivity}
+    - {key: only_when_complete, label: Erfordert Pflichtschritte, path: I|OnlyWhenComplete}
+    - {key: must, label: Verpflichtend, path: I|MustBeExecuted}

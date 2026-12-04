@@ -1,11 +1,13 @@
-# Fachdaten fuer den ActaNova-Generator (and): Registerkarte, Fachdaten-Katalog, Fachdatum.
-# Wird von build_transport.py geladen. Zusatzschema: tools/schema/fachdaten.yaml.
+# Fachdaten und Stammdaten fuer den ActaNova-Generator (and): Registerkarte, Fachdaten-Katalog, Fachdatum, Fachdatenobjekttyp,
+# Aggregatsklasse, Verknuepfungsart. Wird von build_transport.py geladen. Zusatzschema: tools/schema/fachdaten.yaml.
 import pathlib
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
 LANG = ('de', 'en', 'it', 'fr')
 TR = 'TypeReference|%s|System.Guid:TypeReference'
+STDTAB = '!SpecialdataTabClassificationType!SpecialdataDefaultTab:SpecialdataTabClassificationType'
+KL = {'dossier': 'File', 'geschaeftsvorfall': 'FileCase', 'fachdatenobjekt': 'SpecialdataHostingBaseDataObject'}
 
 
 def merge(schema):
@@ -44,16 +46,79 @@ def _names(d, errors, where, prefix='name_'):
 def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
     x = schema.get('fachdaten')
     tabs, fks, fds = spec.get('registerkarten') or [], spec.get('fachdatenkataloge') or [], spec.get('fachdaten') or []
-    if not (tabs or fks or fds):
+    fdots, aks, vas = spec.get('fachdatenobjekttypen') or [], spec.get('aggregatsklassen') or [], spec.get('verknuepfungsarten') or []
+    if not (tabs or fks or fds or fdots or aks or vas):
         return
     if not x:
         errors.append('Fachdaten in typen.yaml, aber tools/schema/fachdaten.yaml fehlt')
         return
+    known = {}
+    for lst, pfx in ((tabs, 'RK-'), (fks, 'FK-'), (fds, 'FD-'), (fdots, 'FDOT-'), (aks, 'AK-'), (vas, 'VA-')):
+        seen_typ = set()
+        for it in lst:
+            w = it['id']
+            if w in known:
+                errors.append(w + ': ID doppelt')
+            known[w] = it
+            if not w.startswith(pfx):
+                errors.append(w + ': ID muss mit ' + pfx + ' beginnen')
+            if not seg.match(str(it.get('typ', ''))):
+                errors.append(w + ': typ nur Buchstaben und Ziffern')
+            if it.get('typ') in seen_typ:
+                errors.append(w + ': typ doppelt: ' + str(it.get('typ')))
+            seen_typ.add(it.get('typ'))
+    hosts = {}
+    for t, v in tids.items():
+        if str(t).startswith('DT'):
+            hosts[t] = ('dossier', v + ':FileTypeClassificationType')
+        elif str(t).startswith('GA'):
+            hosts[t] = ('geschaeftsvorfall', v + ':FileCaseTypeClassificationType')
+    fdotref, akref = {}, {}
+    for it in fdots:
+        w = it['id']
+        t = gid(pre, 'FDOT/' + str(it.get('typ')))
+        fdotref[w] = t + ':SpecialdataObjectType'
+        hosts[w] = ('fachdatenobjekt', fdotref[w])
+        r = {'transport_id': t, 'recipient': bool(it.get('empfaenger', False))}
+        r.update(_names(it.get('bezeichnung'), errors, w))
+        rows['SpecialdataObjectType'].append(r)
+    for it in aks:
+        w = it['id']
+        t = gid(pre, 'AK/' + str(it.get('typ')))
+        akref[w] = t + ':SpecialdataAggregateType'
+        hosts[w] = ('aggregat', akref[w])
+        r = {'transport_id': t}
+        r.update(_names(it.get('bezeichnung'), errors, w))
+        rows['SpecialdataAggregateType'].append(r)
+    vtid = {v['id']: gid(pre, 'VA/' + str(v.get('typ'))) for v in vas}
+    vidx = {v['id']: v for v in vas}
+    for v in vas:
+        w = v['id']
+        q, z = v.get('quelle'), v.get('ziel')
+        kind = None
+        if q not in KL or z not in KL:
+            errors.append(w + ': quelle und ziel muessen dossier, geschaeftsvorfall oder fachdatenobjekt sein')
+        elif (q == 'fachdatenobjekt') != (z == 'fachdatenobjekt'):
+            kind = 'FileHandlingObjectBaseDataObjectRelation'
+        else:
+            errors.append(w + ': Kombination ' + str(q) + ' -> ' + str(z) + ' noch nicht unterstuetzt (dossier oder geschaeftsvorfall <-> fachdatenobjekt)')
+        opp = None
+        g = v.get('gegenueber')
+        if g:
+            o = vidx.get(g)
+            if not o:
+                errors.append(w + ': gegenueber ' + str(g) + ' unbekannt (VA-)')
+            else:
+                opp = vtid[g] + ':RelationClassificationType'
+                if o.get('gegenueber') != w or o.get('quelle') != z or o.get('ziel') != q:
+                    errors.append(w + ': gegenueber ' + g + ' muss zurueckverweisen und Quelle und Ziel vertauschen')
+        r = {'transport_id': vtid[w], 'opposite': opp, 'source': KL.get(q), 'dest': KL.get(z), 'kind': kind,
+             'inverse': bool(v.get('gegenrichtung', True))}
+        r.update(_names(v.get('bezeichnung'), errors, w))
+        rows['RelationClassificationType'].append(r)
     tabref = {}
     for i, t in enumerate(tabs):
         w = t['id']
-        if not seg.match(str(t.get('typ', ''))):
-            errors.append(w + ': typ nur Buchstaben und Ziffern')
         tid = gid(pre, 'RK/' + str(t.get('typ')))
         tabref[w] = tid + ':SpecialdataTabClassificationType'
         r = {'transport_id': tid, 'index': i}
@@ -63,8 +128,6 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
     fkref = {}
     for k in fks:
         w = k['id']
-        if not seg.match(str(k.get('typ', ''))):
-            errors.append(w + ': typ nur Buchstaben und Ziffern')
         tid = gid(pre, 'FK/' + str(k.get('typ')))
         n = k.get('bezeichnung') or {}
         n = {'de': n} if isinstance(n, str) else n
@@ -83,15 +146,10 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
         if not vals:
             warnings.append(w + ': Fachdaten-Katalog ohne Werte')
         fkref[w] = (tid + ':SpecialdataCatalogType', vals)
-    seen, cnt = set(), {}
+    cnt = {}
     for f in fds:
         w = f['id']
         typ = f.get('typ')
-        if not seg.match(str(typ or '')):
-            errors.append(w + ': typ nur Buchstaben und Ziffern')
-        if typ in seen:
-            errors.append(w + ': typ doppelt: ' + str(typ))
-        seen.add(typ)
         dt = f.get('datentyp')
         alias = x['datentypen'].get(dt)
         if not alias:
@@ -99,14 +157,22 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
             continue
         tid = gid(pre, 'FD/' + str(typ))
         ref = tid + ':' + alias
-        if f.get('registerkarte') not in tabref:
-            errors.append(w + ': registerkarte fehlt oder unbekannt (RK-)')
-        r = {'transport_id': tid, 'identifier': pre + '_' + str(typ), 'default_tab': tabref.get(f.get('registerkarte')),
+        use = f.get('verwendung') or []
+        only_agg = bool(use) and all(str(u.get('ref')).startswith('AK') for u in use)
+        tab = tabref.get(f.get('registerkarte'))
+        if tab is None:
+            if only_agg:
+                tab = STDTAB
+            else:
+                errors.append(w + ': registerkarte fehlt oder unbekannt (RK-)')
+        r = {'transport_id': tid, 'identifier': pre + '_' + str(typ), 'default_tab': tab,
              'description': f.get('beschreibung'), 'required': bool(f.get('erforderlich', dt == 'janein')),
-             'trigger_update': bool(f.get('aktualisierung_ausloesen', False)), 'is_list': bool(f.get('liste', False))}
+             'trigger_update': bool(f.get('aktualisierung_ausloesen', False)), 'is_list': bool(f.get('liste', dt == 'aggregat'))}
         r.update(_names(f.get('bezeichnung'), errors, w))
-        if f.get('erforderlich') and dt != 'janein':
+        if f.get('erforderlich') and dt not in ('janein', 'aggregat'):
             warnings.append(w + ': Pflichtfeld nur setzen, wenn technisch zwingend (Speichern wird blockiert)')
+        if f.get('erforderlich') and dt == 'aggregat':
+            warnings.append(w + ': Aggregat als Pflichtfeld verlangt mindestens einen Eintrag; nur setzen, wenn ein Prozess die Liste auswertet')
         ini = f.get('initialwert')
         if dt == 'text':
             r.update({'rows': f.get('zeilen'), 'initial': ini, 'max_len': f.get('maxlaenge', 255)})
@@ -123,8 +189,7 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
         elif dt in ('datum', 'datumzeit'):
             r.update({'only_date': dt == 'datum', 'init_now': bool(f.get('jetzt_initial', False))})
         elif dt == 'berechnet':
-            ob = f.get('objekttyp')
-            r.update({'host_type': _type(x, 'objekttypen', ob, w, errors), 'expression': f.get('ausdruck'),
+            r.update({'host_type': _type(x, 'objekttypen', f.get('objekttyp'), w, errors), 'expression': f.get('ausdruck'),
                       'is_collection': bool(f.get('mehrwertig', False)), 'nullable': bool(f.get('nullable', False)),
                       'result_type': _type(x, 'ergebnistypen', f.get('ergebnistyp'), w, errors)})
             if not f.get('ausdruck'):
@@ -142,6 +207,25 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
                         r['initial'] = k[1][ini]
         elif dt == 'objektzeiger':
             r.update({'pointer_type': _type(x, 'zeigertypen', f.get('zeigertyp'), w, errors), 'search_mode': 'Resolved'})
+            if f.get('zeigertyp') == 'fachdatenobjekt':
+                if f.get('fdo_typ') and f['fdo_typ'] not in fdotref:
+                    errors.append(w + ': fdo_typ ' + str(f['fdo_typ']) + ' unbekannt (FDOT-)')
+                vk = f.get('verknuepfung')
+                if vk and vk not in vtid:
+                    errors.append(w + ': verknuepfung ' + str(vk) + ' unbekannt (VA-)')
+                if not vk:
+                    warnings.append(w + ': Objektzeiger auf Fachdatenobjekt ohne Stammdatenverknuepfung; die Beziehung ist vom Stammdatenobjekt aus nicht sichtbar')
+            if f.get('entwicklungsbedarf'):
+                warnings.append(w + ': Entwicklungsbedarf: ' + str(f['entwicklungsbedarf']))
+        elif dt == 'aggregat':
+            a = akref.get(f.get('aggregatsklasse'))
+            if not a:
+                errors.append(w + ': aggregatsklasse fehlt oder unbekannt (AK-)')
+            r['aggregate_type'] = a
+            if not r['is_list']:
+                warnings.append(w + ': Aggregat ohne Liste erlaubt nur einen Eintrag und ist im GUI nicht erkennbar')
+            if any(str(u.get('ref')).startswith('AK') for u in use):
+                warnings.append(w + ': Aggregat in Aggregat ist nicht verifiziert')
         rows[alias].append(r)
         a = f.get('aktivierung')
         if a:
@@ -155,16 +239,17 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
                 errors.append(w + ': aktivierung braucht ausdruck')
         if f.get('validierung'):
             warnings.append(w + ': Validierungsregeln werden noch nicht erzeugt (spaetere Ausbaustufe)')
-        use = f.get('verwendung') or []
         if not use:
             warnings.append(w + ': Fachdatum ohne Verwendung (keinem Typ zugeordnet)')
         for u in use:
             t = u.get('ref')
-            if t not in tids:
-                errors.append(w + ': Verwendung ' + str(t) + ' unbekannt (DT- oder GA-)')
+            h = hosts.get(t)
+            if not h:
+                errors.append(w + ': Verwendung ' + str(t) + ' unbekannt (DT-, GA-, FDOT- oder AK-)')
                 continue
-            ob = 'dossier' if str(t).startswith('DT') else 'geschaeftsvorfall'
-            tal = 'FileTypeClassificationType' if ob == 'dossier' else 'FileCaseTypeClassificationType'
+            ob, href = h
+            if ob == 'aggregat' and u.get('registerkarte'):
+                warnings.append(w + ': Registerkarte bei Aggregat nicht moeglich, wird ignoriert')
             idx = cnt.get(t, 0)
             cnt[t] = idx + 1
             fl = {}
@@ -172,9 +257,9 @@ def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
                              ('in_suche', 'in_search'), ('export', 'in_export')):
                 if key in u:
                     fl[col] = 'Yes' if u[key] else 'No'
-            rr = {'transport_id': gid(pre, 'FD/' + str(typ) + '/U/' + str(t)), 'index': idx, 'assigned_to': tids[t] + ':' + tal,
+            rr = {'transport_id': gid(pre, 'FD/' + str(typ) + '/U/' + str(t)), 'index': idx, 'assigned_to': href,
                   'host_type': _type(x, 'objekttypen', ob, w, errors), 'property': ref}
-            if u.get('registerkarte'):
+            if u.get('registerkarte') and ob != 'aggregat':
                 rr['tab'] = tabref.get(u['registerkarte'])
             rr.update(fl)
             rows['SpecialdataPropertyUsage'].append(rr)

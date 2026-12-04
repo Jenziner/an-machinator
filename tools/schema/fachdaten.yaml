@@ -1,5 +1,5 @@
-version: 1
-hinweis: 'Zusatzschema fuer Fachdaten (and v2.3.0). Wird vom Generator ueber transport-types.yaml gelegt. Praefixe in Kleinbuchstaben, Spaltengruppen mit Praefix fd_. Offene Typ-IDs: Playbook, Abschnitt Offene Punkte.'
+version: 2
+hinweis: 'Zusatzschema fuer Fachdaten und Stammdaten (and v2.4.0). Wird vom Generator ueber transport-types.yaml gelegt. Praefixe in Kleinbuchstaben, Spaltengruppen mit Praefix fd_. Offene Typ-IDs: Playbook, Abschnitt Offene Punkte.'
 kanaele:
   fdkatalog:
     id: 2e3df740-181b-4b63-b9b7-458cd7fc8c13
@@ -15,8 +15,6 @@ phasen:
 - fdkatalog
 - fdeigenschaft
 referenz_nur:
-  SpecialdataAggregateType: 31dffe95-b96b-4480-98c1-f13be2b4ce34
-  SpecialdataObjectType: 54d2f45f-694b-4a0e-93ff-4e6600e1af70
   DocumentClassificationType: 4ea51311-eaf6-4a82-a1d1-809eeb210807
 praefixe:
   a: ActaNova.Domain.Specialdata.Properties.BaseSpecialdataProperty.
@@ -34,6 +32,9 @@ praefixe:
   m: ActaNova.Domain.Specialdata.Properties.SpecialdataCatalogProperty.
   n: ActaNova.Domain.Specialdata.Properties.SpecialdataReferenceProperty.
   o: Rubicon.Domain.Favorites.DefineInitialValueMixin.
+  p: ActaNova.Domain.Classifications.SpecialdataObjectType.
+  q: ActaNova.Domain.Classifications.RelationClassificationType.
+  r: ActaNova.Domain.Specialdata.Properties.SpecialdataAggregateProperty.
 spaltengruppen:
   fd_tail:
   - {key: description, label: Beschreibung, path: a|Description}
@@ -50,11 +51,23 @@ spaltengruppen:
   - {key: name_en, label: 'Namen:en-CH', path: 'a|Names:en-CH'}
   - {key: name_it, label: 'Namen:it-CH', path: 'a|Names:it-CH'}
   - {key: name_fr, label: 'Namen:fr-CH', path: 'a|Names:fr-CH'}
+  fd_klass:
+  - {key: priority, label: Priorisierungsstufe, path: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.PriorityLevel, default: Standard}
+  - {key: initial, label: Initialwert, path: o|IsDefinedAsInitialValue, default: false}
+  - {key: active, label: Aktiv, path: c|IsActive, default: true}
+  - {key: valid_from, label: Gültig von, path: c|ValidFrom}
+  - {key: valid_to, label: Gültig bis, path: c|ValidTo}
+  - {key: name_de, label: 'Bezeichnung:de', path: 'c|Name:de'}
+  - {key: name_en, label: 'Bezeichnung:en', path: 'c|Name:en'}
+  - {key: name_fr, label: 'Bezeichnung:fr', path: 'c|Name:fr'}
+  - {key: name_it, label: 'Bezeichnung:it', path: 'c|Name:it'}
+  - {key: hidden, label: Versteckt, path: c|IsHidden, default: false}
+  - {key: protection, label: Schutz, path: c|Protection, default: None}
 typen:
-  objekttypen: {dossier: d6a096bb-afa6-494b-9ee8-04f2108f0446, geschaeftsvorfall: d5a0b787-6ceb-4f22-899f-57d35636d595, eingang: 4ca8423d-ae49-4558-8a9e-1af6c5124279}
+  objekttypen: {dossier: d6a096bb-afa6-494b-9ee8-04f2108f0446, geschaeftsvorfall: d5a0b787-6ceb-4f22-899f-57d35636d595, eingang: 4ca8423d-ae49-4558-8a9e-1af6c5124279, fachdatenobjekt: a7f1a6a6-d1a5-44ae-b894-10b2585859e6, aggregat: 49616a3f-009a-4495-9499-964a35bd37c6}
   ergebnistypen: {text: e68ee34f-289c-4185-998d-c00780b3d23e, ganzzahl: e9a81fcc-1606-4b8e-acf4-a1c991d003c3, janein: 7153d8c1-5fdf-4969-ab13-3907dd3e91b5, festkomma: null, fliesskomma: null, datum: null, datumzeit: null, uhrzeit: null}
-  zeigertypen: {benutzer: f0fc9565-885b-4d69-937c-5041c324159a, gruppe: 0b4f2d10-7458-4e37-94dd-2dcb9936766f, dokument: null, fachdatenobjekt: null}
-  unbekannte_typ_ids: {f8dd9f82-56eb-4189-9066-49383b2b19e4: 'Zeigertyp (Dokument?)', a7f1a6a6-d1a5-44ae-b894-10b2585859e6: 'Objekttyp/Zeigertyp, Name offen', 222cfaab-41eb-41ad-b90f-681c03410803: 'Objekttyp/Zeigertyp, Name offen', 49616a3f-009a-4495-9499-964a35bd37c6: 'Typ, Name offen'}
+  zeigertypen: {benutzer: f0fc9565-885b-4d69-937c-5041c324159a, gruppe: 0b4f2d10-7458-4e37-94dd-2dcb9936766f, dokument: f8dd9f82-56eb-4189-9066-49383b2b19e4, fachdatenobjekt: a7f1a6a6-d1a5-44ae-b894-10b2585859e6}
+  unbekannte_typ_ids: {222cfaab-41eb-41ad-b90f-681c03410803: 'Aktenfuehrungsobjekt, wird nicht verwendet (Bestaetigung des Benutzers)'}
 aliases:
   SpecialdataStringProperty:
     kanal: fdeigenschaft
@@ -183,6 +196,16 @@ aliases:
     - {key: pointer_type, label: Zeigertyp, path: n|DataType}
     - {key: search_mode, label: Suchmodus, path: n|SearchPropertyMode}
     - '@fd_tail'
+  SpecialdataAggregateProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Aggregat
+    object_type_id: 5d69d954-c352-4fb9-87db-d291d8931082
+    sheet: Aggregat
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: aggregate_type, label: Aggregatsklasse, path: r|AggregateType}
+    - '@fd_tail'
   SpecialdataPropertyActiveCondition:
     kanal: fdeigenschaft
     phase: fdeigenschaft
@@ -269,6 +292,39 @@ aliases:
     - {key: tab_en, label: 'Registerkartenname:en-CH', path: 'i|SpecialdataDefaultTabNames:en-CH'}
     - {key: tab_it, label: 'Registerkartenname:it-CH', path: 'i|SpecialdataDefaultTabNames:it-CH'}
     - {key: tab_fr, label: 'Registerkartenname:fr-CH', path: 'i|SpecialdataDefaultTabNames:fr-CH'}
+  SpecialdataObjectType:
+    kanal: classification
+    phase: objekte
+    kurzname: Fachdatenobjekttyp
+    object_type_id: 54d2f45f-694b-4a0e-93ff-4e6600e1af70
+    sheet: Fachdatenobjekttyp
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: recipient, label: Als Empfänger verwendbar, path: p|UseableAsRecipient, default: false}
+    - '@fd_klass'
+  SpecialdataAggregateType:
+    kanal: classification
+    phase: objekte
+    kurzname: Aggregatsklasse
+    object_type_id: 31dffe95-b96b-4480-98c1-f13be2b4ce34
+    sheet: Fachdaten-Aggregatsklasse
+    columns:
+    - {key: transport_id, label: TransportID}
+    - '@fd_klass'
+  RelationClassificationType:
+    kanal: classification
+    phase: objekte
+    kurzname: Verknuepfungsart
+    object_type_id: 9a17b887-8f53-4bc3-8938-d14f3a3ba1cf
+    sheet: Verknüpfungsart
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: opposite, label: Gegenüber, path: q|OppositeType}
+    - {key: source, label: SourceClassID, path: q|SourceClassID}
+    - {key: dest, label: DestinationClassID, path: q|DestinationClassID}
+    - {key: kind, label: Beziehungsart, path: q|RelationKind}
+    - {key: inverse, label: In Gegenrichtung verwendbar, path: q|IsUseableInInverseDirection, default: true}
+    - '@fd_klass'
 datentypen:
   text: SpecialdataStringProperty
   url: SpecialdataUrlProperty
@@ -282,3 +338,4 @@ datentypen:
   berechnet: SpecialdataCalculatedProperty
   katalog: SpecialdataCatalogProperty
   objektzeiger: SpecialdataReferenceProperty
+  aggregat: SpecialdataAggregateProperty

@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.4.0
+
+Stammdaten: Fachdatenobjekttyp, Aggregatsklasse und Verknüpfungsart (Durchstich 5).
+
+- Drei neue Blätter in der Katalog-Datei: `Fachdatenobjekttyp` (mit «Als Empfänger verwendbar»), `Fachdaten-Aggregatsklasse` und `Verknüpfungsart`. Die Kopfzeilen sind aus den Beispielexporten übernommen und geprüft. Es werden nur Typen transportiert, nie einzelne Fachdatenobjekte oder Inhalte.
+- Neuer Fachdatentyp Aggregat (Blatt `Aggregat`): verweist auf die Aggregatsklasse, Liste von Werten ist standardmässig wahr. Fachdaten, die nur an Aggregatsklassen hängen, brauchen keine Registerkarte; der Generator setzt dann die System-Standardregisterkarte.
+- Verwendung: Fachdaten lassen sich auch Fachdatenobjekttypen (FDOT-) und Aggregatsklassen (AK-) zuordnen, mit den Objekttypen `a7f1a6a6` (Fachdatenobjekt) und `49616a3f` (Aggregat). Bei Aggregaten bleibt die Registerkarte der Verwendung immer leer. Bei Fachdatenobjekten sind Registerkarten möglich.
+- Verknüpfungsarten: Quelle und Ziel sind Dossier, Geschäftsvorfall oder Fachdatenobjekt (immer Dossier/Geschäftsvorfall gegen Fachdatenobjekt). Die Beziehungsart ist `FileHandlingObjectBaseDataObjectRelation`. Ein Paar mit «Gegenüber» bildet beide Richtungen mit unterschiedlichen Namen ab. In Gegenrichtung verwendbar ist standardmässig wahr.
+- Objektzeiger auf Fachdatenobjekte: Zeigertyp `fachdatenobjekt` (`a7f1a6a6`), optional mit `fdo_typ`, `verknuepfung` und `entwicklungsbedarf`. Ohne Verknüpfung warnt der Generator, weil die Beziehung vom Stammdatenobjekt aus nicht sichtbar ist.
+- Typ-IDs: Dokument (`f8dd9f82`, aus der Verwendung abgeleitet, nicht bestätigt) und Fachdatenobjekt als Zeigertypen; Fachdatenobjekt und Aggregat als Objekttypen für Berechnet und Aktivierungsbedingung. `222cfaab` ist ein Aktenführungsobjekt und wird nicht verwendet.
+- Schema `tools/schema/fachdaten.yaml` v2 und Generator `tools/fachdaten.py` erweitert. Alle neuen Transport-IDs sind GUIDs, die der Generator aus dem Pfad ableitet.
+- Nicht enthalten: Validierungsregeln (Prüfung, ob die Stammdatenverknüpfung existiert, folgt mit den Validierungsregeln), Dokumentfelder, Eingang, Ausgang und Dokument als Quelle der Verknüpfungsart, Fachdatenobjekt-zu-Fachdatenobjekt-Verknüpfungen.
+
 ## v2.3.0
 
 Fachdaten (Durchstich 4): Registerkarte, Fachdaten-Katalog und Fachdatum.

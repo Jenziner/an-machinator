@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.5.0
+
+Komponentenkonfiguration und Geschäftsobjektvorlagen (Durchstich 6).
+
+- Neuer Kanal `ComponentConfigurationTransportChannel` mit den Blättern `Systemweite Konfiguration` und `Komponentenkonfigurationswert`. Es gibt pro Komponente und GeKonf eine systemweite Konfiguration mit Eigenschaften und Standardwerten (wie früher INI-Dateien). Die Verfügbarkeitszuordnungen (`IncludeAvailabilityAssignments` 0) und die mandantenfähige Konfiguration sind nicht enthalten.
+- Neuer Kanal `BaseFileHandlingObjectTemplateTransportChannel` mit den Blättern `Dossiervorlage` und `Stammordnervorlage`. Die Dossiervorlage verweist auf Dossiertyp, optional auf einen Prozess (Vorbelegung des zu startenden Prozesses) und trägt zwei Initialisierungsskripte (vor und nach dem Erstellen der untergeordneten Objekte). Die Stammordnervorlage legt der Generator automatisch an; sie verweist auf die Vorlage und auf sich selbst.
+- Neue Phasen: `komponenten` (direkt nach den Gruppen) und `vorlagen` (nach den Zuordnungen, vor der Aktivierung). Die Dateinamen bleiben `NN_Name`, fortlaufend pro Lauf.
+- Platzhalter in den Skripten: `{{fd:FD-001}}` ergibt den Bezeichner des Fachdatums, `{{kw:FK-001/Wert}}` den Bezeichner des Katalogwerts, `{{id:VA-001}}` (auch FDOT- und AK-) die TransportID. Damit bleiben die Skripte richtig, wenn sich Departement, Amt oder GeKonf ändern. Unbekannte Platzhalter sind Fehler.
+- Prüfungen: Komponentenkonfigurationen brauchen eine gültige Konfigurationstyp-ID (GUID) und eindeutige Eigenschaften. Eigenschaften mit Namen wie Password, Secret oder Token lösen eine Warnung aus, weil der Wert im Klartext in Repo und Excel steht. Vorlagen ohne Prozess und Skript erhalten eine Warnung. Andere Werte als `Numerator` bei der Geschäftszeichenbildung für Subdossiers sind nicht verifiziert und werden gewarnt.
+- Neue Dateien: `tools/vorlagen.py` und `tools/schema/vorlagen.yaml`. `tools/fachdaten.py` lädt sie; `build_transport.py` bleibt unverändert. Alle neuen TransportIDs sind GUIDs, die der Generator aus dem Pfad ableitet.
+- Nicht enthalten: Geschäftsvorfallvorlage (braucht einen Export), Ordnervorlagen, Verfügbarkeitszuordnung und mandantenfähige Komponentenkonfiguration.
+
 ## v2.4.0
 
 Stammdaten: Fachdatenobjekttyp, Aggregatsklasse und Verknüpfungsart (Durchstich 5).

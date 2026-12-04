@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.3.0
+
+Fachdaten (Durchstich 4): Registerkarte, Fachdaten-Katalog und Fachdatum.
+
+- Neue Typen in der Spezifikation: `registerkarten` (RK-), `fachdatenkataloge` (FK-, mit Katalogwerten) und `fachdaten` (FD-, mit Zuordnung zu Dossiertyp oder Geschäftsart).
+- Registerkarte: neues Blatt `Fachdaten-Registerkarte` in der Katalog-Datei. Internes Bezeichnung und sichtbarer Registerkartenname getrennt, Index ab 0 nach Reihenfolge der Liste. Die Standard-Registerkarte und fremde Registerkarten werden nicht transportiert.
+- Fachdaten-Kataloge: neuer Kanal `SpecialdataCatalogTypeTransportChannel` mit den Blättern `Fachdaten-Katalog` und `Katalogwert`.
+- Fachdaten-Eigenschaften: neuer Kanal `BaseSpecialdataPropertyTransportChannel` mit den Fachdatentypen Text, URL, Uhrzeit, Ja/Nein, Ganzzahl, Festkomma, Fließkomma, Datum/Datum mit Uhrzeit, Berechnet, Katalog und Objektzeiger, dazu Aktivierungsbedingung und Verwendung.
+- Alle Bezeichner folgen der Namenskonvention `Departement_Amt_GeKonf_Typ` (Fachdatum, Fachdaten-Katalog, Katalogwert als `..._<Katalog>_<Wert>`). TransportIDs sind GUIDs, aus dem Pfad abgeleitet.
+- Jedes Fachdatum trägt die Registerkarte als Standardregisterkarte; die Registerkarte in der Verwendung bleibt leer. Index der Verwendung je Zuordnungsobjekt ab 0.
+- Ja/Nein ist standardmässig erforderlich (kein dritter Zustand) und hat den Initialwert Falsch. Andere Pflichtfelder erzeugen eine Warnung.
+- Aktivierungsbedingung: Standard `Editable` (schreibgeschützt statt ausgeblendet); `Visible` erzeugt eine Warnung.
+- Zusatzschema `tools/schema/fachdaten.yaml` und Modul `tools/fachdaten.py`; neue Dateireihenfolge: Gruppe, Kataloge (inkl. Registerkarte), Fachdaten-Kataloge, Fachdaten-Eigenschaften, Prozess, Zuordnungen, Aktivierung.
+- Offener Punkt: Die GUIDs für einige Ergebnis- und Zeigertypen sind noch nicht hinterlegt (Playbook, Abschnitt 9a). Der Generator meldet dann einen Fehler statt zu raten.
+- Nicht enthalten: Aggregate und Aggregatsklassen, Fachdatenobjekttypen, Validierungsregeln, Dokumentfelder (Dokumentfeld-Typ, Testwert, XML-Serialisierung bleiben leer).
+
 ## v2.2.0
 
 Gruppen und Prozesse (Durchstich 3).

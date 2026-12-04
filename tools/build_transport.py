@@ -2,8 +2,8 @@
 # ActaNova-Transportdateien (xlsx) aus der Spezifikation erzeugen.
 # Aufruf: python3 tools/build_transport.py <projekt-root> <ausgabeordner>      Beispiel: python3 tools/build_transport.py . code
 # Benoetigt: pyyaml, openpyxl. Liest spec/kontext.yaml und spec/typen.yaml.
-# Phasen (Importreihenfolge): gruppen, objekte (Kataloge), prozess, zuordnungen, aktivierung (immer zuletzt, Administrator).
-# Dateinamen: NN_Name.xlsx, NN fortlaufend pro Lauf. Fixwerte, Kanaele, Kataloge und Spalten stehen im Schema.
+# Phasen (Importreihenfolge): gruppen, objekte (Kataloge inkl. Registerkarte), fdkatalog, fdeigenschaft, prozess, zuordnungen, aktivierung (immer zuletzt, Administrator).
+# Dateinamen: NN_Name.xlsx, NN fortlaufend pro Lauf. Fixwerte, Kanaele, Kataloge und Spalten stehen im Schema (transport-types.yaml, fachdaten.yaml).
 import datetime, json, pathlib, re, sys, uuid
 import yaml
 import openpyxl
@@ -11,6 +11,9 @@ from openpyxl.styles import Font
 
 HERE = pathlib.Path(__file__).resolve().parent
 SCHEMA = yaml.safe_load((HERE / 'schema' / 'transport-types.yaml').read_text(encoding='utf-8'))
+sys.path.insert(0, str(HERE))
+import fachdaten
+fachdaten.merge(SCHEMA)
 FIX = SCHEMA['fix']
 SEG = re.compile(r'^[A-Za-z0-9]+$')
 NS = uuid.uuid5(uuid.NAMESPACE_URL, 'https://github.com/Jenziner/and')
@@ -229,8 +232,9 @@ def compute_rows(ctx, spec):
     pre = prefix(ctx)
     dts, gas, pvs = spec.get('dossiertypen') or [], spec.get('geschaeftsarten') or [], spec.get('prozessvorlagen') or []
     ops, grs, prs = spec.get('ordnungspositionen') or [], spec.get('gruppen') or [], spec.get('prozesse') or []
+    fdl = (spec.get('registerkarten') or []) + (spec.get('fachdatenkataloge') or []) + (spec.get('fachdaten') or [])
     ids = {}
-    for it in dts + gas + pvs + ops + grs + prs:
+    for it in dts + gas + pvs + ops + grs + prs + fdl:
         if it['id'] in ids:
             errors.append('ID doppelt: ' + it['id'])
         ids[it['id']] = it
@@ -292,6 +296,7 @@ def compute_rows(ctx, spec):
         p = Process(pre, pr, groups, ids, rows)
         p.ctx_praefix = praefix
         p.run()
+    fachdaten.compute(SCHEMA, pre, spec, tids, rows, errors, warnings, gid, SEG)
     used = set()
     for op in ops:
         if not op.get('ziel_id') or not SEG.match(str(op.get('kuerzel', ''))):
@@ -385,10 +390,12 @@ def build(root, outdir):
         if not al:
             continue
         kanal = ALIASES[al[0]]['kanal']
-        if len(al) == 1 or phase in ('gruppen', 'prozess'):
-            base = ALIASES[al[0]]['kurzname'] if len(al) == 1 else 'Prozess'
+        if len(al) == 1:
+            base = ALIASES[al[0]]['kurzname']
+        elif phase == 'prozess':
+            base = 'Prozess'
         else:
-            base = SCHEMA['kanaele'][kanal]['kurzname'] if phase == 'objekte' else 'Zuordnungen'
+            base = 'Zuordnungen' if phase == 'zuordnungen' else SCHEMA['kanaele'][kanal]['kurzname']
         plan.append((base, kanal, al))
     files = []
     for n, (base, kanal, al) in enumerate(plan, 1):

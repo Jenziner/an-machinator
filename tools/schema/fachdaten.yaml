@@ -1,0 +1,284 @@
+version: 1
+hinweis: 'Zusatzschema fuer Fachdaten (and v2.3.0). Wird vom Generator ueber transport-types.yaml gelegt. Praefixe in Kleinbuchstaben, Spaltengruppen mit Praefix fd_. Offene Typ-IDs: Playbook, Abschnitt Offene Punkte.'
+kanaele:
+  fdkatalog:
+    id: 2e3df740-181b-4b63-b9b7-458cd7fc8c13
+    bezeichner: SpecialdataCatalogTypeTransportChannel
+    kurzname: FachdatenKatalog
+    include: {SpecialdataInformationMode: 0}
+  fdeigenschaft:
+    id: e5e126d0-a9f8-4e07-85d0-ad9c3c0ec1fd
+    bezeichner: BaseSpecialdataPropertyTransportChannel
+    kurzname: FachdatenEigenschaft
+    include: {SpecialdataUsageMode: 1}
+phasen:
+- fdkatalog
+- fdeigenschaft
+referenz_nur:
+  SpecialdataAggregateType: 31dffe95-b96b-4480-98c1-f13be2b4ce34
+  SpecialdataObjectType: 54d2f45f-694b-4a0e-93ff-4e6600e1af70
+  DocumentClassificationType: 4ea51311-eaf6-4a82-a1d1-809eeb210807
+praefixe:
+  a: ActaNova.Domain.Specialdata.Properties.BaseSpecialdataProperty.
+  b: ActaNova.Domain.Specialdata.Properties.SpecialdataPropertyUsage.
+  c: ActaNova.Domain.Classifications.BaseClassificationType.
+  d: ActaNova.Domain.ExpressionDefinitions.ExpressionDefinitionMixinBase.
+  e: ActaNova.Domain.Specialdata.Catalog.SpecialdataCatalogValue.
+  f: ActaNova.Domain.Specialdata.Properties.SpecialdataNumericProperty.
+  g: ActaNova.Domain.Specialdata.Properties.BaseSpecialdataStringProperty.
+  h: ActaNova.Domain.Specialdata.ActiveCondition.SpecialdataPropertyActiveCondition.
+  i: ActaNova.Domain.Specialdata.Tab.SpecialdataTabClassificationType.
+  j: ActaNova.Domain.Specialdata.Catalog.SpecialdataCatalogType.
+  k: ActaNova.Domain.Specialdata.Properties.SpecialdataDecimalProperty.
+  l: ActaNova.Domain.Specialdata.Properties.BaseSpecialdataDateTimeProperty.
+  m: ActaNova.Domain.Specialdata.Properties.SpecialdataCatalogProperty.
+  n: ActaNova.Domain.Specialdata.Properties.SpecialdataReferenceProperty.
+  o: Rubicon.Domain.Favorites.DefineInitialValueMixin.
+spaltengruppen:
+  fd_tail:
+  - {key: description, label: Beschreibung, path: a|Description}
+  - {key: active, label: Aktiv, path: a|IsActive, default: true}
+  - {key: required, label: Erforderlich, path: a|IsRequired, default: false}
+  - {key: trigger_update, label: Aktualisierung auslösen, path: a|AutoSaveValue, default: false}
+  - {key: identifier, label: Bezeichner, path: a|Identifier}
+  - {key: docfield_type, label: Dokumentfeld-Typ, path: a|DocumentFieldType}
+  - {key: docfield_test, label: Testwert für Dokumentfeld, path: a|DocumentFieldTestValue}
+  - {key: xml_ser, label: XML-Serialisierung, path: a|XmlSerialization}
+  - {key: default_tab, label: Standardregisterkarte, path: a|DefaultSpecialdataTab}
+  - {key: is_list, label: Liste von Werten, path: a|IsListProperty, default: false}
+  - {key: name_de, label: 'Namen:de-CH', path: 'a|Names:de-CH'}
+  - {key: name_en, label: 'Namen:en-CH', path: 'a|Names:en-CH'}
+  - {key: name_it, label: 'Namen:it-CH', path: 'a|Names:it-CH'}
+  - {key: name_fr, label: 'Namen:fr-CH', path: 'a|Names:fr-CH'}
+typen:
+  objekttypen: {dossier: d6a096bb-afa6-494b-9ee8-04f2108f0446, geschaeftsvorfall: d5a0b787-6ceb-4f22-899f-57d35636d595, eingang: 4ca8423d-ae49-4558-8a9e-1af6c5124279}
+  ergebnistypen: {text: e68ee34f-289c-4185-998d-c00780b3d23e, ganzzahl: e9a81fcc-1606-4b8e-acf4-a1c991d003c3, janein: 7153d8c1-5fdf-4969-ab13-3907dd3e91b5, festkomma: null, fliesskomma: null, datum: null, datumzeit: null, uhrzeit: null}
+  zeigertypen: {benutzer: f0fc9565-885b-4d69-937c-5041c324159a, gruppe: 0b4f2d10-7458-4e37-94dd-2dcb9936766f, dokument: null, fachdatenobjekt: null}
+  unbekannte_typ_ids: {f8dd9f82-56eb-4189-9066-49383b2b19e4: 'Zeigertyp (Dokument?)', a7f1a6a6-d1a5-44ae-b894-10b2585859e6: 'Objekttyp/Zeigertyp, Name offen', 222cfaab-41eb-41ad-b90f-681c03410803: 'Objekttyp/Zeigertyp, Name offen', 49616a3f-009a-4495-9499-964a35bd37c6: 'Typ, Name offen'}
+aliases:
+  SpecialdataStringProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Text
+    object_type_id: 1adf06a1-5ca0-40dc-a0be-a68a39f9bcf0
+    sheet: Text
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: rows, label: Zeilenanzahl, path: ActaNova.Domain.Specialdata.Properties.SpecialdataStringProperty.LineCount}
+    - {key: initial, label: Initialwert, path: g|DefaultValue}
+    - {key: max_len, label: Maximale Länge, path: g|MaxLength}
+    - '@fd_tail'
+  SpecialdataUrlProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Url
+    object_type_id: e083274a-9917-4197-b4fb-67ab503cabe5
+    sheet: URL
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: initial, label: Initialwert, path: g|DefaultValue}
+    - {key: max_len, label: Maximale Länge, path: g|MaxLength}
+    - '@fd_tail'
+  SpecialdataTimeProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Uhrzeit
+    object_type_id: 73517c28-cd61-44f4-97fc-ea7f26ddd40c
+    sheet: Uhrzeit
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: initial, label: Initialwert, path: ActaNova.Domain.Specialdata.Properties.SpecialdataTimeProperty.DefaultValue}
+    - '@fd_tail'
+  SpecialdataBooleanProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: JaNein
+    object_type_id: 95f5ac4c-5469-4c5b-9419-4b2f8c5fc9c4
+    sheet: Ja_Nein
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: initial, label: Initialwert, path: ActaNova.Domain.Specialdata.Properties.SpecialdataBooleanProperty.DefaultValue}
+    - '@fd_tail'
+  SpecialdataIntegerProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Ganzzahl
+    object_type_id: b26d1ae5-2814-426a-a67d-2f937f47fbff
+    sheet: Ganzzahl
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: initial, label: Initialwert, path: ActaNova.Domain.Specialdata.Properties.SpecialdataIntegerProperty.DefaultValue}
+    - {key: negative, label: Negative Werte erlaubt, path: f|AllowNegative, default: true}
+    - {key: thousands, label: Tausendertrennzeichen verwenden, path: f|UseNumberGroupSeparator, default: false}
+    - '@fd_tail'
+  SpecialdataDecimalProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Festkomma
+    object_type_id: e1d7493a-ec90-4bfe-9a63-0fa61b02454a
+    sheet: Festkomma
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: initial, label: Initialwert, path: k|DefaultValue}
+    - {key: decimals, label: Anzahl Nachkommastellen, path: k|DecimalPlaces}
+    - {key: negative, label: Negative Werte erlaubt, path: f|AllowNegative, default: true}
+    - {key: thousands, label: Tausendertrennzeichen verwenden, path: f|UseNumberGroupSeparator, default: false}
+    - '@fd_tail'
+  SpecialdataDoubleProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Fliesskomma
+    object_type_id: 2da07aab-7edc-4535-bcb0-abcf79d90af3
+    sheet: Fliesskomma
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: initial, label: Initialwert, path: ActaNova.Domain.Specialdata.Properties.SpecialdataDoubleProperty.DefaultValue}
+    - {key: negative, label: Negative Werte erlaubt, path: f|AllowNegative, default: true}
+    - {key: thousands, label: Tausendertrennzeichen verwenden, path: f|UseNumberGroupSeparator, default: false}
+    - '@fd_tail'
+  SpecialdataDateTimeProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Datum
+    object_type_id: facbe00c-26a1-4509-b03d-502004ea661a
+    sheet: Datum_Uhrzeit
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: only_date, label: Nur Datum, path: l|IsDateOnly}
+    - {key: init_now, label: Mit aktuellem Datum/Uhrzeit initialisieren, path: l|UseDefaultValue}
+    - '@fd_tail'
+  SpecialdataCalculatedProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Berechnet
+    object_type_id: e45ac273-d41d-480a-a61a-90d1f9a00f00
+    sheet: Berechnet
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: host_type, label: Objekttyp, path: ActaNova.Domain.Specialdata.Properties.Calculated.SpecialdataCalculatedProperty.MinimumHostTypeReference}
+    - {key: expression, label: Ausdruck, path: d|ExpressionString}
+    - {key: is_collection, label: Mehrwertig, path: d|IsCollection}
+    - {key: nullable, label: IsDefinedNullable, path: d|IsDefinedNullable}
+    - {key: result_type, label: ResultTypeReference, path: d|ResultTypeReference}
+    - '@fd_tail'
+  SpecialdataCatalogProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Katalog
+    object_type_id: 246a74b8-4e5d-4add-b67f-354654efa9ea
+    sheet: Katalog
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: catalog, label: Fachdaten-Katalog, path: m|Catalog}
+    - {key: initial, label: Initialwert, path: m|DefaultValue}
+    - '@fd_tail'
+  SpecialdataReferenceProperty:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Zeiger
+    object_type_id: aed77a2f-9687-467e-ba06-765b693e01e6
+    sheet: Objektzeiger
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: pointer_type, label: Zeigertyp, path: n|DataType}
+    - {key: search_mode, label: Suchmodus, path: n|SearchPropertyMode}
+    - '@fd_tail'
+  SpecialdataPropertyActiveCondition:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Aktivierungsbedingung
+    object_type_id: 0fe30845-ceac-4b0d-9d47-7b70e4858b37
+    sheet: Aktivierungsbedingung für Fachd
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: affected, label: AffectedSpecialdataProperty, path: h|AffectedSpecialdataProperty}
+    - {key: host_type, label: Objekttyp, path: h|HostTypeReference}
+    - {key: display_mode, label: Anzeigemodus, path: h|DisplayMode}
+    - {key: description, label: Beschreibung, path: h|Description}
+    - {key: expression, label: Ausdruck, path: d|ExpressionString}
+    - {key: is_collection, label: Mehrwertig, path: d|IsCollection, default: false}
+    - {key: nullable, label: IsDefinedNullable, path: d|IsDefinedNullable, default: false}
+    - {key: result_type, label: ResultTypeReference, path: d|ResultTypeReference}
+  SpecialdataPropertyUsage:
+    kanal: fdeigenschaft
+    phase: fdeigenschaft
+    kurzname: Verwendung
+    object_type_id: 4128c397-79a6-4b72-bb1a-bd270e814ab3
+    sheet: Verwendung der Fachdaten-Eigens
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: index, label: Index, path: b|Index}
+    - {key: assigned_to, label: Zugeordnet zu, path: b|Discriminator}
+    - {key: host_type, label: Objekttyp, path: b|HostTypeReference}
+    - {key: property, label: Eigenschaft, path: b|Property}
+    - {key: required, label: Erforderlich, path: b|IsRequired, default: Inherited}
+    - {key: active, label: Aktiv, path: b|IsActive, default: Inherited}
+    - {key: tab, label: Registerkarte, path: b|SpecialdataTab}
+    - {key: readonly, label: Schreibgeschützt, path: b|IsPropertyReadOnly, default: Inherited}
+    - {key: in_search, label: In Suchergebnissen anzeigen, path: b|IncludeInSearchResult, default: Inherited}
+    - {key: in_export, label: Nach Excel exportieren, path: b|IncludeInExport, default: Inherited}
+    - {key: form_position, label: Position auf Registerkarte, path: b|FormPosition, default: Unchanged}
+  SpecialdataCatalogType:
+    kanal: fdkatalog
+    phase: fdkatalog
+    kurzname: Katalog
+    object_type_id: 0c4bdacc-ba8c-4ee5-a782-646963f32fdb
+    sheet: Fachdaten-Katalog
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: active, label: Aktiv, path: j|IsActive, default: true}
+    - {key: name, label: Name, path: j|Name}
+    - {key: identifier, label: Bezeichner, path: j|Identifier}
+  SpecialdataCatalogValue:
+    kanal: fdkatalog
+    phase: fdkatalog
+    kurzname: Katalogwert
+    object_type_id: 506cc3fb-a5e0-4e52-aca6-616f82529ba4
+    sheet: Katalogwert
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: active, label: Aktiv, path: e|IsActive, default: true}
+    - {key: identifier, label: Bezeichner, path: e|Identifier}
+    - {key: catalog, label: Zugehöriger Katalog, path: e|CatalogType}
+    - {key: priority, label: Priorisierungsstufe, path: Rubicon.Domain.Favorites.DefinePriorityLevelMixin.PriorityLevel, default: Standard}
+    - {key: initial, label: Initialwert, path: o|IsDefinedAsInitialValue, default: false}
+    - {key: name_de, label: 'Namen:de-CH', path: 'e|Names:de-CH'}
+    - {key: name_en, label: 'Namen:en-CH', path: 'e|Names:en-CH'}
+    - {key: name_it, label: 'Namen:it-CH', path: 'e|Names:it-CH'}
+    - {key: name_fr, label: 'Namen:fr-CH', path: 'e|Names:fr-CH'}
+  SpecialdataTabClassificationType:
+    kanal: classification
+    phase: objekte
+    kurzname: Registerkarte
+    object_type_id: e7811586-58b5-4060-bd7d-58e55f559a06
+    sheet: Fachdaten-Registerkarte
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: index, label: Index, path: ActaNova.Domain.Classifications.ClassificationTypeWithIndex.Index}
+    - {key: initial, label: Initialwert, path: o|IsDefinedAsInitialValue, default: false}
+    - {key: active, label: Aktiv, path: c|IsActive, default: true}
+    - {key: valid_from, label: Gültig von, path: c|ValidFrom}
+    - {key: valid_to, label: Gültig bis, path: c|ValidTo}
+    - {key: name_de, label: 'Bezeichnung:de', path: 'c|Name:de'}
+    - {key: name_en, label: 'Bezeichnung:en', path: 'c|Name:en'}
+    - {key: name_fr, label: 'Bezeichnung:fr', path: 'c|Name:fr'}
+    - {key: name_it, label: 'Bezeichnung:it', path: 'c|Name:it'}
+    - {key: hidden, label: Versteckt, path: c|IsHidden, default: false}
+    - {key: protection, label: Schutz, path: c|Protection, default: None}
+    - {key: tab_de, label: 'Registerkartenname:de-CH', path: 'i|SpecialdataDefaultTabNames:de-CH'}
+    - {key: tab_en, label: 'Registerkartenname:en-CH', path: 'i|SpecialdataDefaultTabNames:en-CH'}
+    - {key: tab_it, label: 'Registerkartenname:it-CH', path: 'i|SpecialdataDefaultTabNames:it-CH'}
+    - {key: tab_fr, label: 'Registerkartenname:fr-CH', path: 'i|SpecialdataDefaultTabNames:fr-CH'}
+datentypen:
+  text: SpecialdataStringProperty
+  url: SpecialdataUrlProperty
+  uhrzeit: SpecialdataTimeProperty
+  janein: SpecialdataBooleanProperty
+  ganzzahl: SpecialdataIntegerProperty
+  festkomma: SpecialdataDecimalProperty
+  fliesskomma: SpecialdataDoubleProperty
+  datum: SpecialdataDateTimeProperty
+  datumzeit: SpecialdataDateTimeProperty
+  berechnet: SpecialdataCalculatedProperty
+  katalog: SpecialdataCatalogProperty
+  objektzeiger: SpecialdataReferenceProperty

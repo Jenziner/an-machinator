@@ -1,0 +1,67 @@
+version: 1
+hinweis: Aus echten ActaNova-Exporten (4.8.10323 Neon) abgeleitet (Komponentenkonfiguration, Geschaeftsobjektvorlagen). Label und Pfad ergeben zusammen die zweizeilige Kopfzeile. Wird von tools/vorlagen.py geladen.
+kanaele:
+  komponentenkonfiguration:
+    id: ae215324-6f0f-4ec4-ae60-be327c37daa4
+    bezeichner: ComponentConfigurationTransportChannel
+    kurzname: Komponentenkonfiguration
+    include: {IncludeAvailabilityAssignments: 0}
+  geschaeftsobjektvorlage:
+    id: d5ece80e-1384-4563-b03b-f18d7c47558b
+    bezeichner: BaseFileHandlingObjectTemplateTransportChannel
+    kurzname: Geschaeftsobjektvorlagen
+    include: {}
+phasen_nach:
+  gruppen: komponenten
+  zuordnungen: vorlagen
+aliases:
+  ComponentConfigurationValue:
+    kanal: komponentenkonfiguration
+    phase: komponenten
+    kurzname: Komponentenkonfigurationswert
+    object_type_id: dc7361f3-8822-4c85-b683-49cf88a67e1e
+    sheet: Komponentenkonfigurationswert
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: config, label: Konfiguration, path: ActaNova.Domain.ComponentConfiguration.ComponentConfigurationValue.ConfigurationObject}
+    - {key: value, label: Wert, path: ActaNova.Domain.ComponentConfiguration.ComponentConfigurationValue.ConfigurationValue}
+    - {key: property, label: Eigenschaft, path: ActaNova.Domain.ComponentConfiguration.ComponentConfigurationValue.PropertyName}
+  SystemWideComponentConfiguration:
+    kanal: komponentenkonfiguration
+    phase: komponenten
+    kurzname: Komponentenkonfiguration
+    object_type_id: 75069244-05f4-4cdc-a366-e9328a3dbdb0
+    sheet: Systemweite Konfiguration
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: type_guid, label: Konfigurationstyp-ID, path: ActaNova.Domain.ComponentConfiguration.ComponentConfigurationObjectBase.InterfaceTypeGuid}
+    - {key: name, label: Name, path: ActaNova.Domain.ComponentConfiguration.ComponentConfigurationObjectBase.Name}
+  FileTemplate:
+    kanal: geschaeftsobjektvorlage
+    phase: vorlagen
+    kurzname: Dossiervorlage
+    object_type_id: d489cb79-5c08-40be-8328-bc7f07547750
+    sheet: Dossiervorlage
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: file_type, label: Dossiertyp, path: ActaNova.Domain.FileTemplate.FileType}
+    - {key: ref_mode, label: Geschäftszeichenbildung Subdossier, path: ActaNova.Domain.FileTemplate.ReferenceNumberCreationModeSubFile, default: Numerator}
+    - {key: name_de, label: 'Name:de', path: 'ActaNova.Domain.BaseFileHandlingObjectTemplate.Name:de'}
+    - {key: name_en, label: 'Name:en', path: 'ActaNova.Domain.BaseFileHandlingObjectTemplate.Name:en'}
+    - {key: name_fr, label: 'Name:fr', path: 'ActaNova.Domain.BaseFileHandlingObjectTemplate.Name:fr'}
+    - {key: name_it, label: 'Name:it', path: 'ActaNova.Domain.BaseFileHandlingObjectTemplate.Name:it'}
+    - {key: init_process, label: Zu startenden Prozess vorbelegen, path: ActaNova.Domain.BaseFileHandlingObjectTemplate.InitializeProcessStartTemplate}
+    - {key: script_before, label: Initialisierungsskript (vor Erstellen der untergeordneten Objekte), path: ActaNova.Domain.BaseFileHandlingObjectTemplate.InitializationExpressionBeforeSubElements}
+    - {key: script_after, label: Initialisierungsskript (nach Erstellen der untergeordneten Objekte), path: ActaNova.Domain.BaseFileHandlingObjectTemplate.InitializationExpressionAfterSubElements}
+    - {key: process, label: Zu startender Prozess, path: ActaNova.Domain.BaseFileHandlingObjectTemplate.ProcessStartTemplate}
+    - {key: root, label: Stammordnervorlage, path: ActaNova.Domain.BaseFileHandlingObjectTemplate.RootFolderTemplate}
+  FileHandlingObjectTemplateRootFolderTemplate:
+    kanal: geschaeftsobjektvorlage
+    phase: vorlagen
+    kurzname: Stammordnervorlage
+    object_type_id: b1421e66-a840-4a39-97db-2cd2c164b808
+    sheet: Stammordnervorlage
+    columns:
+    - {key: transport_id, label: TransportID}
+    - {key: template, label: Geschäftsobjektvorlage, path: ActaNova.Domain.FileHandlingObjectTemplateRootFolderTemplate.FileHandlingObjectTemplate}
+    - {key: root, label: RootFolder, path: ActaNova.Domain.FileHandlingObjectTemplateFolderBase.RootFolder}

@@ -1,7 +1,9 @@
 # Fachdaten und Stammdaten fuer den ActaNova-Generator (and): Registerkarte, Fachdaten-Katalog, Fachdatum, Fachdatenobjekttyp,
 # Aggregatsklasse, Verknuepfungsart. Wird von build_transport.py geladen. Zusatzschema: tools/schema/fachdaten.yaml.
+# Laedt zusaetzlich vorlagen.py (Komponentenkonfiguration, Geschaeftsobjektvorlagen).
 import pathlib
 import yaml
+import vorlagen
 
 HERE = pathlib.Path(__file__).resolve().parent
 LANG = ('de', 'en', 'it', 'fr')
@@ -12,15 +14,15 @@ KL = {'dossier': 'File', 'geschaeftsvorfall': 'FileCase', 'fachdatenobjekt': 'Sp
 
 def merge(schema):
     p = HERE / 'schema' / 'fachdaten.yaml'
-    if not p.exists():
-        return
-    x = yaml.safe_load(p.read_text(encoding='utf-8'))
-    for k in ('kanaele', 'praefixe', 'spaltengruppen', 'referenz_nur', 'aliases'):
-        schema[k].update(x[k])
-    schema['reihenfolge'] += list(x['aliases'])
-    i = schema['phasen'].index('objekte') + 1
-    schema['phasen'][i:i] = x['phasen']
-    schema['fachdaten'] = x
+    if p.exists():
+        x = yaml.safe_load(p.read_text(encoding='utf-8'))
+        for k in ('kanaele', 'praefixe', 'spaltengruppen', 'referenz_nur', 'aliases'):
+            schema[k].update(x[k])
+        schema['reihenfolge'] += list(x['aliases'])
+        i = schema['phasen'].index('objekte') + 1
+        schema['phasen'][i:i] = x['phasen']
+        schema['fachdaten'] = x
+    vorlagen.merge(schema)
 
 
 def _type(x, group, key, where, errors):
@@ -44,6 +46,7 @@ def _names(d, errors, where, prefix='name_'):
 
 
 def compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg):
+    vorlagen.compute(schema, pre, spec, tids, rows, errors, warnings, gid, seg)
     x = schema.get('fachdaten')
     tabs, fks, fds = spec.get('registerkarten') or [], spec.get('fachdatenkataloge') or [], spec.get('fachdaten') or []
     fdots, aks, vas = spec.get('fachdatenobjekttypen') or [], spec.get('aggregatsklassen') or [], spec.get('verknuepfungsarten') or []

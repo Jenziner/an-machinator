@@ -1,8 +1,8 @@
-# and – ActaNova-GeKonf Development
+# an-machinator – ActaNova-GeKonf Development
 
 Toolkit für die KI-gestützte Erzeugung der ActaNova-Transportdateien (Excel) aus der ActaNova-Spezifikation. Ein Perplexity-Space (oder ein anderes KI-Tool) liest dieses Repo, führt den Konfigurator im Chat und erzeugt mit dem Generator importierbare Transportdateien.
 
-Teil der Kette: **ucg** (fachliche Use-Case-Doku) → **ans** (ActaNova-Spezifikation) → **and** (Transportdateien einer deploybaren Geschäftskonfiguration).
+Teil der Kette: **scriba** (fachliche Use-Case-Doku) → **an-mensor** (ActaNova-Spezifikation) → **an-machinator** (Transportdateien einer deploybaren Geschäftskonfiguration).
 
 ## Inhalt
 
@@ -18,11 +18,11 @@ Teil der Kette: **ucg** (fachliche Use-Case-Doku) → **ans** (ActaNova-Spezifik
 ## Struktur des Projekt-Repos
 
 ```
-.github/workflows/   Actions (ans-check, build-transport)
-docs/                UC-Doku (ucg)
-spec/                ActaNova-Spezifikation (ans), Eingabe für and
-code/                Transportdateien NN_*.xlsx, STATUS.md, IMPORT-LOG.md (and)
-tools/               Skripte (ans_check.py, build_transport.py, schema/)
+.github/workflows/   Actions (an-mensor-check, build-transport)
+docs/                UC-Doku (scriba)
+spec/                ActaNova-Spezifikation (an-mensor), Eingabe für an-machinator
+code/                Transportdateien NN_*.xlsx, STATUS.md, IMPORT-LOG.md (an-machinator)
+tools/               Skripte (an-mensor_check.py, build_transport.py, schema/)
 README.md
 ```
 

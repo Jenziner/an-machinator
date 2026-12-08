@@ -1,4 +1,4 @@
-# Fachdaten und Stammdaten fuer den ActaNova-Generator (and): Registerkarte, Fachdaten-Katalog, Fachdatum, Fachdatenobjekttyp,
+# Fachdaten und Stammdaten fuer den ActaNova-Generator (an-machinator): Registerkarte, Fachdaten-Katalog, Fachdatum, Fachdatenobjekttyp,
 # Aggregatsklasse, Verknuepfungsart. Wird von build_transport.py geladen. Zusatzschema: tools/schema/fachdaten.yaml.
 # Laedt zusaetzlich vorlagen.py (Komponentenkonfiguration, Geschaeftsobjektvorlagen).
 import pathlib

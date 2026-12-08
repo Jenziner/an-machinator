@@ -1,5 +1,5 @@
 version: 2
-hinweis: 'Zusatzschema fuer Fachdaten und Stammdaten (and v2.4.0). Wird vom Generator ueber transport-types.yaml gelegt. Praefixe in Kleinbuchstaben, Spaltengruppen mit Praefix fd_. Offene Typ-IDs: Playbook, Abschnitt Offene Punkte.'
+hinweis: 'Zusatzschema fuer Fachdaten und Stammdaten (an-machinator v2.4.0). Wird vom Generator ueber transport-types.yaml gelegt. Praefixe in Kleinbuchstaben, Spaltengruppen mit Praefix fd_. Offene Typ-IDs: Playbook, Abschnitt Offene Punkte.'
 kanaele:
   fdkatalog:
     id: 2e3df740-181b-4b63-b9b7-458cd7fc8c13

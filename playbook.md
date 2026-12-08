@@ -1,14 +1,14 @@
-# Playbook and: ActaNova-GeKonf Development
+# Playbook an-machinator: ActaNova-GeKonf Development
 
 Gespräch und Dokumente: Deutsch (Standard, per Profil änderbar). IDs, Dateinamen und Feldnamen bleiben unverändert.
 
 ## 1. Einordnung
-- Kette: ucg (fachlich) → ans (ActaNova-Spezifikation) → and (Transportdateien).
-- and erzeugt aus der entschiedenen Spezifikation importierbare Excel-Transportdateien. and entscheidet nie über Struktur. Lücken gehen als Rückmeldung an ans.
+- Kette: scriba (fachlich) → an-mensor (ActaNova-Spezifikation) → an-machinator (Transportdateien).
+- an-machinator erzeugt aus der entschiedenen Spezifikation importierbare Excel-Transportdateien. an-machinator entscheidet nie über Struktur. Lücken gehen als Rückmeldung an an-mensor.
 - Das Ergebnis ist eine deploybare Geschäftskonfiguration, die Schritt für Schritt (Durchstich je Slice) wächst.
 - In die Excel kommt nur, was zur GeKonf gehört. Standard-Einträge des Systems (Standard-Registerkarte, Standardaktivitäten, bestehende Kataloge, fremde Registerkarten, fremde Fachdatenobjekttypen und Aggregatsklassen) werden nie übernommen, nur referenziert. Instanzen (einzelne Dossiers, Fachdatenobjekte) werden nie transportiert.
 
-## 2. Projekt-Repo (and-Anteile)
+## 2. Projekt-Repo (an-machinator-Anteile)
 ```
 .github/workflows/build-transport.yml
 code/NN_<Name>.xlsx      von Action und Generator erzeugt
@@ -21,14 +21,14 @@ tools/schema/transport-types.yaml
 tools/schema/fachdaten.yaml
 tools/schema/vorlagen.yaml
 ```
-Eingaben (aus ans/ucg): `spec/kontext.yaml`, `spec/typen.yaml`, `spec/entscheidungen/`, `spec/rueckfragen.md`, UC-Doku unter `docs/`. Die xlsx-Dateien entstehen durch `python3 tools/build_transport.py . code`. Die GitHub-Action führt das bei jedem PR aus und committet die Dateien nach `code/`. Ein Chat kann keine Binardateien ins Repo schreiben; er liefert die Dateien zusätzlich als Download.
+Eingaben (aus an-mensor/scriba): `spec/kontext.yaml`, `spec/typen.yaml`, `spec/entscheidungen/`, `spec/rueckfragen.md`, UC-Doku unter `docs/`. Die xlsx-Dateien entstehen durch `python3 tools/build_transport.py . code`. Die GitHub-Action führt das bei jedem PR aus und committet die Dateien nach `code/`. Ein Chat kann keine Binardateien ins Repo schreiben; er liefert die Dateien zusätzlich als Download.
 
 ## 3. Intake (Schritt 0)
 Profil (Rolle, Niveau, Sprache, Anrede), Projekt-Repo und Ausschnitt (Slice). Danach prüfen:
 - `spec/kontext.yaml` vollständig (Departement, Amt, GeKonf).
-- Alle Typen des Slices sind in ans bereit (Status in `spec/STATUS.md`) und ihre ENT sind Entschieden.
+- Alle Typen des Slices sind in an-mensor bereit (Status in `spec/STATUS.md`) und ihre ENT sind Entschieden.
 - Keine offene Rückfrage, die den Slice betrifft.
-Sonst zurück an ans. Transportkanal, App-Version, Export-Benutzer und Kultur werden nicht erfragt (Abschnitt 4).
+Sonst zurück an an-mensor. Transportkanal, App-Version, Export-Benutzer und Kultur werden nicht erfragt (Abschnitt 4).
 
 ## 4. Standardwerte und Fixwerte
 Fixwerte (im Schema, für alle Projekte gleich):
@@ -55,7 +55,7 @@ Standardwerte im Prozess: alle Objekte schreibgeschützt (`InstanceReadOnly` wah
 Standardwerte bei Fachdaten: Registerkarte aktiv wahr, nicht versteckt, Schutz None, nicht initial; Fachdatum aktiv wahr, erforderlich falsch (Ausnahme Ja/Nein: wahr, mit Initialwert Falsch), Aktualisierung auslösen falsch, Liste von Werten falsch (Ausnahme Aggregat: wahr), Dokumentfeld-Typ, Testwert und XML-Serialisierung leer; Text 255 Zeichen, eine Zeile; Ganzzahl, Festkomma und Fließkomma erlauben negative Werte, ohne Tausendertrenner, Festkomma mit 2 Nachkommastellen; Objektzeiger Suchmodus `Resolved`; Verwendung: alle Schalter `Inherited`, Position `Unchanged`, Registerkarte leer; Aktivierungsbedingung Anzeigemodus `Editable`; Katalogwert Priorisierungsstufe Standard, Initialwert falsch.
 Standardwerte bei Stammdaten: Fachdatenobjekttyp, Aggregatsklasse und Verknüpfungsart aktiv wahr, nicht versteckt, Schutz None, Priorisierungsstufe Standard, nicht initial; Fachdatenobjekttyp «Als Empfänger verwendbar» falsch; Verknüpfungsart «In Gegenrichtung verwendbar» wahr, Beziehungsart `FileHandlingObjectBaseDataObjectRelation`, Gegenüber leer.
 Standardwerte bei Komponentenkonfiguration und Vorlagen: Die Konfiguration ist systemweit; alle Werte sind Text. Die Dossiervorlage hat die Geschaeftszeichenbildung Subdossier `Numerator` und «Zu startenden Prozess vorbelegen» wahr, wenn ein Prozess angegeben ist, sonst falsch. Die Stammordnervorlage legt der Generator an.
-Abweichungen von diesen Werten sind Änderungen am Schema und laufen per PR in and, nicht im Projekt.
+Abweichungen von diesen Werten sind Änderungen am Schema und laufen per PR in an-machinator, nicht im Projekt.
 
 ## 5. Erzeugung
 - Phasen in der Reihenfolge des Imports: Gruppen (`01_Gruppe`, hat keine Abhängigkeit), Komponentenkonfiguration (hat keine Abhängigkeit), Kataloge (Dossiertyp, Geschäftsart, Registerkarte, Fachdatenobjekttyp, Aggregatsklasse, Verknüpfungsart), Fachdaten-Kataloge, Fachdaten-Eigenschaften (inkl. Verwendung), Prozess (`NN_Prozess`), Zuordnungen (Geschäftsart, Prozessvorlage), Geschäftsobjektvorlagen, Aktivierung (`NN_Aktivierung`, immer zuletzt). Fachdaten folgen auf die Kataloge, weil die Verwendung auf Dossiertypen, Registerkarten, Fachdatenobjekttypen und Aggregatsklassen verweist; Prozesse folgen auf die Fachdaten, weil Ausdrücke darauf zugreifen können; die Vorlage muss vor ihrer Zuordnung existieren; die Geschäftsobjektvorlagen brauchen Dossiertyp und Prozessvorlage und kommen deshalb danach. Dateien ohne Inhalt entfallen, die Nummern bleiben fortlaufend.
@@ -66,9 +66,9 @@ Abweichungen von diesen Werten sind Änderungen am Schema und laufen per PR in a
 - Verknüpfungsart: Quelle und Ziel sind Dossier (`File`), Geschäftsvorfall (`FileCase`) oder Fachdatenobjekt (`SpecialdataHostingBaseDataObject`); erlaubt ist nur Dossier oder Geschäftsvorfall gegen Fachdatenobjekt. Eine Einschränkung auf einen Dossiertyp oder Fachdatenobjekttyp gibt es im Transport nicht; die genaue Verwendung steuert der Objektzeiger. Rollen sind generisch (zum Beispiel «Inspektionsobjekt»), nicht je Fachdatenobjekttyp. Unterschiedliche Namen je Richtung bilden ein Paar: Beide Einträge verweisen mit «Gegenüber» aufeinander, Quelle und Ziel sind vertauscht, die Beziehungsart ist gleich.
 - Objektzeiger auf Fachdatenobjekte: Zeigertyp `fachdatenobjekt`. Die Verknüpfung mit dem Stammdatenobjekt wird nicht automatisch angelegt und kann nicht konfigurativ gekoppelt werden; dafür ist ein dynamisches Modul nötig (`entwicklungsbedarf`). Eine Validierungsregel, die prüft, ob die Verknüpfung existiert, ist möglich, sobald Validierungsregeln erzeugt werden.
 - Aggregat: Fachdatum vom Typ Aggregat verweist auf die Aggregatsklasse und ist standardmässig eine Liste. Die Fachdaten der Aggregatsklasse werden über die Verwendung an die Klasse zugeordnet (AK- statt DT-/GA-) und steuern, wie die Liste aussieht. Registerkarten bei Aggregaten sind nicht möglich; hat ein Fachdatum nur Verwendungen an Aggregatsklassen, wird die System-Standardregisterkarte referenziert. Pflicht ist nur sinnvoll, wenn ein Prozess die Liste auswertet (mindestens ein Eintrag).
-- Komponentenkonfiguration: Typ `komponentenkonfigurationen` (KK-). Je Eintrag ein Objekt `Systemweite Konfiguration` (Name aus `bezeichnung.de`, `konfigurationstyp_id` als GUID, die die Komponente liefert) und je Wert ein Blatteintrag `Komponentenkonfigurationswert` (Eigenschaft und Wert, beides Text; Wahr und Falsch als `True` und `False`). TransportIDs sind GUIDs, aus dem Typ und der Eigenschaft abgeleitet. Die Eigenschaftsnamen und Standardwerte bestimmt die Komponente; and erfindet keine. Ein Wert mit einer Eigenschaft wie Password, Secret oder Token steht im Klartext in Spezifikation, Repo und Excel: Der Generator warnt, und Geheimnisse gehören in den Vault.
+- Komponentenkonfiguration: Typ `komponentenkonfigurationen` (KK-). Je Eintrag ein Objekt `Systemweite Konfiguration` (Name aus `bezeichnung.de`, `konfigurationstyp_id` als GUID, die die Komponente liefert) und je Wert ein Blatteintrag `Komponentenkonfigurationswert` (Eigenschaft und Wert, beides Text; Wahr und Falsch als `True` und `False`). TransportIDs sind GUIDs, aus dem Typ und der Eigenschaft abgeleitet. Die Eigenschaftsnamen und Standardwerte bestimmt die Komponente; an-machinator erfindet keine. Ein Wert mit einer Eigenschaft wie Password, Secret oder Token steht im Klartext in Spezifikation, Repo und Excel: Der Generator warnt, und Geheimnisse gehören in den Vault.
 - Geschäftsobjektvorlage: Typ `geschaeftsobjektvorlagen` (GV-). Je Eintrag eine Dossiervorlage (Name aus `bezeichnung.de`, Dossiertyp, optional Prozess, zwei Initialisierungsskripte) und eine Stammordnervorlage, die der Generator selbst anlegt (sie verweist auf die Vorlage und auf sich selbst). «Zu startenden Prozess vorbelegen» ist wahr, wenn ein Prozess angegeben ist; ein neuer Prozess (`PR-`) wird über die Vorlage `..._PV-<Typ>` referenziert, ein bestehender (`PV-`) über seine `ziel_id`. TransportIDs sind GUIDs, aus dem Typ abgeleitet.
-- Skripte in Vorlagen: Das Skript vor dem Erstellen ist der Normalfall, das Skript nach dem Erstellen der untergeordneten Objekte nur selten nötig. and übernimmt den Text unverändert, ersetzt aber Platzhalter: `{{fd:FD-001}}` durch den Bezeichner des Fachdatums, `{{kw:FK-001/Wert}}` durch den Bezeichner des Katalogwerts und `{{id:VA-001}}` (auch `FDOT-` und `AK-`) durch die TransportID. Damit stehen keine festen Bezeichner im Skript. Das Skript selbst prüft and nicht auf Syntax; das geschieht beim Import und im Test.
+- Skripte in Vorlagen: Das Skript vor dem Erstellen ist der Normalfall, das Skript nach dem Erstellen der untergeordneten Objekte nur selten nötig. an-machinator übernimmt den Text unverändert, ersetzt aber Platzhalter: `{{fd:FD-001}}` durch den Bezeichner des Fachdatums, `{{kw:FK-001/Wert}}` durch den Bezeichner des Katalogwerts und `{{id:VA-001}}` (auch `FDOT-` und `AK-`) durch die TransportID. Damit stehen keine festen Bezeichner im Skript. Das Skript selbst prüft an-machinator nicht auf Syntax; das geschieht beim Import und im Test.
 - Registerkarte: Index nach Reihenfolge in der Spezifikation ab 0, intern Bezeichnung, sichtbar Registerkartenname (de-CH, en-CH, it-CH, fr-CH). Jede GeKonf hat mindestens eine eigene Registerkarte, benannt nach der Hauptaufgabe. Jedes Fachdatum trägt sie als Standardregisterkarte; damit ist die Registerkarte in der Verwendung überflüssig und bleibt leer. Für Fachdatenobjekttypen sind Registerkarten zur Strukturierung möglich.
 - Verwendung: ein Eintrag je Fachdatum und Zuordnungsobjekt (Dossiertyp, Geschäftsart, Fachdatenobjekttyp oder Aggregatsklasse), Index ab 0 je Zuordnungsobjekt nach Reihenfolge der Fachdaten in der Spezifikation. Der Objekttyp der Verwendung ist Dossier `d6a096bb`, Geschäftsvorfall `d5a0b787`, Fachdatenobjekt `a7f1a6a6` oder Aggregat `49616a3f`. Einzelne Schalter (erforderlich, schreibgeschützt, Suchergebnis, Export) nur auf ausdrückliche Angabe. Ein schreibgeschütztes Textfeld mit Initialwert dient als Überschrift oder Hilfetext.
 - Pflichtfelder: Zurückhaltend, weil alle Pflichtfelder gefüllt sein müssen, bevor gespeichert werden kann. Nur setzen, wenn technisch zwingend (Berechnung, Prozessentscheid). Ausnahme Ja/Nein: erforderlich verhindert den dritten Zustand Unbestimmt.
@@ -90,9 +90,9 @@ Abweichungen von diesen Werten sind Änderungen am Schema und laufen per PR in a
 - Eine Tabelle mit den erzeugten Zeilen und der Dateireihenfolge wird dem Benutzer gezeigt.
 
 ## 7. Import-Test und Log
-Der Benutzer importiert in einer Testumgebung in der Reihenfolge der Nummern und meldet Erfolg oder Fehlermeldung je Datei (Text oder Screenshot-Text). Die Aktivierung importiert der Administrator, oder sie wird von Hand eingestellt; das Ergebnis wird im Log festgehalten. Jeder Import erhält einen Eintrag in `code/IMPORT-LOG.md`: Datum, Datei, Slice, Version von and, Ergebnis, Meldung, Ursache, Massnahme. Fehlerklassen:
-- A Generator oder Schema: Korrektur in and (neue Version), danach im Projekt aktualisieren.
-- B Spezifikation: Rückmeldung an ans (Rückfrage), danach neue Erzeugung.
+Der Benutzer importiert in einer Testumgebung in der Reihenfolge der Nummern und meldet Erfolg oder Fehlermeldung je Datei (Text oder Screenshot-Text). Die Aktivierung importiert der Administrator, oder sie wird von Hand eingestellt; das Ergebnis wird im Log festgehalten. Jeder Import erhält einen Eintrag in `code/IMPORT-LOG.md`: Datum, Datei, Slice, Version von an-machinator, Ergebnis, Meldung, Ursache, Massnahme. Fehlerklassen:
+- A Generator oder Schema: Korrektur in an-machinator (neue Version), danach im Projekt aktualisieren.
+- B Spezifikation: Rückmeldung an an-mensor (Rückfrage), danach neue Erzeugung.
 - C Umgebung oder Daten (z. B. Prozessvorlage fehlt, Ordnungsposition nicht gefunden, Rechte): Benutzer klärt, Log halten.
 Nie die xlsx von Hand ändern.
 Hinweis zu Prozessen: Ein erneuter Import ersetzt keine Objekte, die im Prozess nicht mehr vorkommen, und Objekte mit geändertem Pfad erhalten eine neue GUID. Wird ein Prozess angepasst, ist die bisherige Vorlage im Testsystem zu entfernen oder eine neue zu verwenden; das klärt der Benutzer.
@@ -141,7 +141,7 @@ Jede bestätigte oder widerlegte Annahme wird im Import-Log vermerkt und im näc
 Faustwerte (zu kalibrieren): Intake 3 bis 5 Nachrichten, Erzeugung und Prüfung 3 bis 5, Import-Test mit Log 2 bis 4 je Runde, PR 2. Über 20: nach Slices aufteilen.
 
 ## 11. GitHub-Ablauf
-Repo und Ziel-Branch erfragen, nie ein Repo anlegen. Zuerst `code/STATUS.md` lesen. Ein Branch und ein PR je Slice (z. B. `and/slice-1-dossiertypen`). Vor dem Schreiben Repo, Branch und Dateiliste bestätigen lassen. Merge nur nach ausdrücklicher Bestätigung. STATUS.md und Log in jedem PR aktualisieren. In and, ans und ucg wird nie geschrieben.
+Repo und Ziel-Branch erfragen, nie ein Repo anlegen. Zuerst `code/STATUS.md` lesen. Ein Branch und ein PR je Slice (z. B. `an-machinator/slice-1-dossiertypen`). Vor dem Schreiben Repo, Branch und Dateiliste bestätigen lassen. Merge nur nach ausdrücklicher Bestätigung. STATUS.md und Log in jedem PR aktualisieren. In an-machinator, an-mensor und scriba wird nie geschrieben.
 
 ## 12. Typische Fehler
 Struktur selbst ergänzen; Excel von Hand korrigieren; Standard- oder Fixwerte im Projekt ändern; Schema aus Vermutungen erweitern; Import-Ergebnis nicht festhalten; Prozessvorlagen oder Ordnungspositionen als vorhanden annehmen; Dateien nicht in Reihenfolge der Nummern importieren; die Ordnungsposition mit einem Blatt ins Excel schreiben; die Aktivierung im Konfigurator importieren wollen; Prozesse vor Gruppen, Katalogen oder Fachdaten importieren; GUIDs im Excel von Hand ändern; nach einem Befehl SetRecipient einen anderen Empfänger als den Prozesseigentümer ohne Gruppe setzen; Standard-Einträge des Systems (Standard-Registerkarte, fremde Registerkarten, fremde Fachdatenobjekttypen) in die Excel übernehmen; fehlende Typ-IDs raten; Fachdaten als Pflichtfelder ausbauen, obwohl sie nicht technisch zwingend sind; Fachdaten-Katalog (Liste), Katalogwert (Listeneintrag) und Fachdatum vom Typ Katalog verwechseln; Registerkarten an Aggregate hängen; Verknüpfungsarten je Fachdatenobjekttyp statt je Rolle anlegen; Objektzeiger auf Fachdatenobjekte ohne Hinweis auf die fehlende Stammdatenverknüpfung ausliefern; Instanzen (einzelne Fachdatenobjekte, Dossiers) transportieren; Geheimnisse in Komponentenkonfigurationen schreiben; feste Bezeichner statt Platzhalter in Vorlagenskripten verwenden; die Geschäftsobjektvorlagen vor den Zuordnungen importieren.

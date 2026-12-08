@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.6.0
+
+    Umbenennung zu Machinator (alt `and`).
+
+
 ## v2.5.0
 
 Komponentenkonfiguration und Geschäftsobjektvorlagen (Durchstich 6).
@@ -84,7 +89,7 @@ Strukturwechsel und Bereinigung nach dem ersten erfolgreichen Import (BAHT).
 
 Erste Version (Durchstich 1: Dossiertypen und Geschäftsarten).
 
-- System-Prompt mit Schritt 0 (Profil, Projekt-Repo, ans-Stand) und Lesepflicht für dieses Repo mit gepinnter Version.
+- System-Prompt mit Schritt 0 (Profil, Projekt-Repo, an-mensor-Stand) und Lesepflicht für dieses Repo mit gepinnter Version.
 - Playbook: Standardwerte, Erzeugung, Prüfung, Import-Test mit Log, Fehlerklassen, Regeln zur Schema-Erweiterung.
 - `tools/build_transport.py` und `tools/schema/transport-types.yaml`: Generator für Dossiertyp, Geschäftsart, Geschäftsartzuordnung und Prozessvorlagenzuordnung inklusive Inhalt-Blatt. Spaltenheader aus echten Exporten.
 - Vorlagen: `STATUS.md`, `IMPORT-LOG.md`, GitHub-Action, die die xlsx als Artefakt baut.

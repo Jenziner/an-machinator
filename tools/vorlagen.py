@@ -1,4 +1,4 @@
-# Komponentenkonfiguration und Geschaeftsobjektvorlagen fuer den ActaNova-Generator (and).
+# Komponentenkonfiguration und Geschaeftsobjektvorlagen fuer den ActaNova-Generator (an-machinator).
 # Wird ueber fachdaten.merge() und fachdaten.compute() von build_transport.py geladen. Zusatzschema: tools/schema/vorlagen.yaml.
 import pathlib
 import re

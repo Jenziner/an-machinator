@@ -2,7 +2,7 @@
 
 Jeder Import in ein ActaNova-System wird festgehalten, je Datei in der Reihenfolge der Nummern. Fehlerklassen: A Generator/Schema, B Spezifikation, C Umgebung/Daten. Die Aktivierung (letzte Datei) importiert der Administrator oder stellt sie von Hand ein; auch das wird hier vermerkt.
 
-| Datum | Datei | Slice | and-Version | Zielsystem | Ergebnis | Meldung | Klasse | Ursache | Massnahme |
+| Datum | Datei | Slice | an-machinator-Version | Zielsystem | Ergebnis | Meldung | Klasse | Ursache | Massnahme |
 |---|---|---|---|---|---|---|---|---|---|
 | [JJJJ-MM-TT] | [01_Name.xlsx] | 1 | v2.1.0 | [Test] | Erfolg / Fehler | [Text] | A / B / C | [Ursache] | [Massnahme] |
 

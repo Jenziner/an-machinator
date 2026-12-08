@@ -10,8 +10,8 @@
 | Gesprächspartner (Rolle) | [Name/Rolle] |
 | Niveau | Profi / Fachexperte / Neuling |
 | Sprache | [Deutsch] |
-| and-Version | [z. B. v2.1.0] |
-| ans-Version | [aus spec/kontext.yaml] |
+| an-machinator-Version | [z. B. v2.6.0] |
+| an-mensor-Version | [aus spec/kontext.yaml] |
 
 ## Slices
 
@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | [OP-001, Ziel-ID] | [NN_Aktivierung.xlsx] | [Administrator] | | offen |
 
-## Rückmeldungen an ans
+## Rückmeldungen an an-mensor
 
 | Datum | Betrifft | Meldung | Status |
 |---|---|---|---|

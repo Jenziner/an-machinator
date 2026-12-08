@@ -16,7 +16,7 @@ import fachdaten
 fachdaten.merge(SCHEMA)
 FIX = SCHEMA['fix']
 SEG = re.compile(r'^[A-Za-z0-9]+$')
-NS = uuid.uuid5(uuid.NAMESPACE_URL, 'https://github.com/Jenziner/and')
+NS = uuid.uuid5(uuid.NAMESPACE_URL, 'https://github.com/Jenziner/an-machinator')
 PRAE = SCHEMA['praefixe']
 ALIASES = SCHEMA['aliases']
 errors, warnings = [], []

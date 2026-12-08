@@ -4,7 +4,7 @@ Jeder Import in ein ActaNova-System wird festgehalten, je Datei in der Reihenfol
 
 | Datum | Datei | Slice | an-machinator-Version | Zielsystem | Ergebnis | Meldung | Klasse | Ursache | Massnahme |
 |---|---|---|---|---|---|---|---|---|---|
-| [JJJJ-MM-TT] | [01_Name.xlsx] | 1 | v2.1.0 | [Test] | Erfolg / Fehler | [Text] | A / B / C | [Ursache] | [Massnahme] |
+| [JJJJ-MM-TT] | [01_Name.xlsx] | 1 | [vX.Y.Z] | [Test] | Erfolg / Fehler | [Text] | A / B / C | [Ursache] | [Massnahme] |
 
 ## Annahmen
 

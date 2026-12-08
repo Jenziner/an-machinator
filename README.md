@@ -22,7 +22,7 @@ Teil der Kette: **scriba** (fachliche Use-Case-Doku) → **an-mensor** (ActaNova
 docs/                UC-Doku (scriba)
 spec/                ActaNova-Spezifikation (an-mensor), Eingabe für an-machinator
 code/                Transportdateien NN_*.xlsx, STATUS.md, IMPORT-LOG.md (an-machinator)
-tools/               Skripte (an-mensor_check.py, build_transport.py, schema/)
+tools/               Skripte (mensor_check.py, build_transport.py, schema/)
 README.md
 ```
 

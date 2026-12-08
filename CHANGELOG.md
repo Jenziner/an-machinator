@@ -2,7 +2,7 @@
 
 ## v2.6.0
 
-    Umbenennung zu Machinator (alt `and`).
+Umbenennung zu Machinator (alt `and`).
 
 
 ## v2.5.0
